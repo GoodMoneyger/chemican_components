@@ -46,13 +46,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Load key for the label spec repo
+      - name: Load key for the label service repo
         uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
-          ssh-private-key: ${{ secrets.LABEL_SPEC_REPO_DEPLOYMENT_KEY }}
+          ssh-private-key: ${{ secrets.LABEL_SERVICE_REPO_DEPLOYMENT_KEY }}
 
-      - name: Download the label spec
-        run: git clone --depth 1 git@github.com:GoodMoneyger/sds_manager_label_spec.git ../label-spec
+      - name: Download the label service (it holds the spec in label_spec/)
+        run: git clone --depth 1 git@github.com:GoodMoneyger/sds_manager_label_import.git ../label-service
 
       - name: Check that the copied spec types are current
-        run: node tools/copy-label-spec-types.mjs ../label-spec --check
+        run: node tools/copy-label-spec-types.mjs ../label-service/label_spec --check

@@ -1,5 +1,5 @@
-// Copied from GoodMoneyger/sds_manager_label_spec@7909ee650fcd02d8f10f8a7650ebb403a4d3721a (generated/types.ts).
-// Do not edit; run: node tools/copy-label-spec-types.mjs <spec repo path>
+// Copied from GoodMoneyger/sds_manager_label_import@75f2a6e048d87aca38fb2a53641e2c57dccb6f91 (label_spec/generated/types.ts).
+// Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
 /**
