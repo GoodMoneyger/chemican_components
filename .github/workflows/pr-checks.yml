@@ -52,7 +52,7 @@ jobs:
           ssh-private-key: ${{ secrets.LABEL_SERVICE_REPO_DEPLOYMENT_KEY }}
 
       - name: Download the label service (it holds the spec in label_spec/)
-        run: git clone --depth 1 git@github.com:GoodMoneyger/sds_manager_label_import.git ../label-service
+        run: git clone --depth 1 git@github.com:GoodMoneyger/sds_manager_label_service.git ../label-service
 
       - name: Check that the copied spec types are current
         run: node tools/copy-label-spec-types.mjs ../label-service/label_spec --check

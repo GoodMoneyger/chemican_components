@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_import@75f2a6e048d87aca38fb2a53641e2c57dccb6f91 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@9715fee932980db182bdd3043e0a2ebb52a160d8 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -560,4 +560,140 @@ export interface ImportSource {
   method: "vector" | "ocr";
   pageIndex: number;
   pages: number;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "PrecautionaryStatements".
+ */
+export interface PrecautionaryStatements {
+  disposal?: Statement[];
+  general?: Statement[];
+  prevention?: Statement[];
+  response?: Statement[];
+  storage?: Statement[];
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsComponent".
+ */
+export interface SdsComponent {
+  cas?: string | null;
+  /**
+   * As written in the SDS, e.g. "10 - 20 %".
+   */
+  concentration?: string | null;
+  name: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsInput".
+ */
+export interface SdsInput {
+  language: "ja" | "en";
+  /**
+   * SDS markdown by section number, only the sections the template's AI fields need.
+   */
+  markdown?: {
+    [k: string]: string;
+  };
+  product: SdsProduct;
+  schemaVersion?: 1;
+  sdsId: string;
+  section1?: SdsSupplier;
+  section14?: SdsSection14;
+  section15?: SdsSection15;
+  section2?: SdsSection2;
+  section3?: SdsSection3;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsProduct".
+ */
+export interface SdsProduct {
+  code?: string | null;
+  name: string;
+  nameEn?: string | null;
+}
+/**
+ * Section 1: who supplies the product.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSupplier".
+ */
+export interface SdsSupplier {
+  address?: string | null;
+  emergencyPhone?: string | null;
+  name?: string | null;
+  phone?: string | null;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection14".
+ */
+export interface SdsSection14 {
+  hazardClass?: string | null;
+  packingGroup?: string | null;
+  properShippingName?: string | null;
+  unNumber?: string | null;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection15".
+ */
+export interface SdsSection15 {
+  laws?: SdsLawEntry[];
+}
+/**
+ * One law from section 15, with its classification words in order, for rule fields.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsLawEntry".
+ */
+export interface SdsLawEntry {
+  /**
+   * e.g. 第4類, 第2石油類, 危険等級Ⅲ, 水溶性
+   */
+  items: string[];
+  /**
+   * e.g. 消防法
+   */
+  law: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection2".
+ */
+export interface SdsSection2 {
+  hStatements?: Statement[];
+  pStatements?: PrecautionaryStatements;
+  pictograms?: ("GHS01" | "GHS02" | "GHS03" | "GHS04" | "GHS05" | "GHS06" | "GHS07" | "GHS08" | "GHS09")[];
+  /**
+   * 危険 or 警告 (Danger or Warning); none when not classified.
+   */
+  signalWord?: string | null;
+  /**
+   * official: from H/P codes with the JIS Z 7253 wording. sds: the SDS's own wording, for SDSs without codes.
+   */
+  statementWording?: "official" | "sds";
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection3".
+ */
+export interface SdsSection3 {
+  components?: SdsComponent[];
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "TemplateAccess".
+ */
+export interface TemplateAccess {
+  /**
+   * Company id.
+   */
+  company: string;
+  /**
+   * Department ids, sub-departments included. None means the whole company.
+   */
+  departments?: string[] | null;
 }
