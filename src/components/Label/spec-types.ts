@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@9715fee932980db182bdd3043e0a2ebb52a160d8 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@40d8b5d61190da60a7bc5c6d383f1ef2373e8573 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -562,15 +562,32 @@ export interface ImportSource {
   pages: number;
 }
 /**
+ * P statements by group (`p_group()` in sds_paths.py), each group in the order of the SDS.
+ * Statements without a code go to `general`.
+ *
  * This interface was referenced by `LabelSpec`'s JSON-Schema
  * via the `definition` "PrecautionaryStatements".
  */
 export interface PrecautionaryStatements {
-  disposal?: Statement[];
-  general?: Statement[];
-  prevention?: Statement[];
-  response?: Statement[];
-  storage?: Statement[];
+  disposal?: SdsStatement[];
+  general?: SdsStatement[];
+  prevention?: SdsStatement[];
+  response?: SdsStatement[];
+  storage?: SdsStatement[];
+}
+/**
+ * One H or P statement as the SDS gives it. Combined codes look like P303+P361+P353.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsStatement".
+ */
+export interface SdsStatement {
+  code?: string | null;
+  text: string;
+  /**
+   * official: the JIS Z 7253 wording for the code. sds: the SDS's own text, for statements without a code and for statements whose official wording has a blank (…) the SDS fills in.
+   */
+  wording?: "official" | "sds";
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
@@ -591,7 +608,7 @@ export interface SdsComponent {
 export interface SdsInput {
   language: "ja" | "en";
   /**
-   * SDS markdown by section number, only the sections the template's AI fields need.
+   * SDS markdown by section number, the sections `markdown_sections(template)` asks for.
    */
   markdown?: {
     [k: string]: string;
@@ -599,6 +616,10 @@ export interface SdsInput {
   product: SdsProduct;
   schemaVersion?: 1;
   sdsId: string;
+  /**
+   * When the SDS data was last changed, so a label can tell which state of the SDS it was filled from.
+   */
+  sdsUpdatedAt: string;
   section1?: SdsSupplier;
   section14?: SdsSection14;
   section15?: SdsSection15;
@@ -664,17 +685,13 @@ export interface SdsLawEntry {
  * via the `definition` "SdsSection2".
  */
 export interface SdsSection2 {
-  hStatements?: Statement[];
+  hStatements?: SdsStatement[];
   pStatements?: PrecautionaryStatements;
   pictograms?: ("GHS01" | "GHS02" | "GHS03" | "GHS04" | "GHS05" | "GHS06" | "GHS07" | "GHS08" | "GHS09")[];
   /**
    * 危険 or 警告 (Danger or Warning); none when not classified.
    */
   signalWord?: string | null;
-  /**
-   * official: from H/P codes with the JIS Z 7253 wording. sds: the SDS's own wording, for SDSs without codes.
-   */
-  statementWording?: "official" | "sds";
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
@@ -693,7 +710,7 @@ export interface TemplateAccess {
    */
   company: string;
   /**
-   * Department ids, sub-departments included. None means the whole company.
+   * Department ids, sub-departments included. None means the whole company; an empty list is refused, so removing the last department cannot hide the template from everyone.
    */
-  departments?: string[] | null;
+  departments?: [string, ...string[]] | null;
 }
