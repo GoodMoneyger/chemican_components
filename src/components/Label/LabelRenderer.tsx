@@ -110,6 +110,8 @@ function useTextLayouts(
         })),
     [template, values]
   );
+  // Inline template or values objects are new every render; lay out again only when the content changes.
+  const textsKey = JSON.stringify(texts);
 
   useLayoutEffect(() => {
     const next: Record<string, TextLayout> = {};
@@ -119,7 +121,7 @@ function useTextLayouts(
     onLayout?.(next);
     // onLayout is a callback for the caller; a new function each render must not lay out again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [texts, fontsReady]);
+  }, [textsKey, fontsReady]);
 
   return layouts;
 }
