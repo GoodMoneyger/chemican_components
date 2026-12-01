@@ -315,7 +315,7 @@ function PictogramsView({
         const code = pictograms[i];
         return code ? (
           <img
-            key={code}
+            key={i}
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(GHS_PICTOGRAMS[code])}`}
             alt={code}
             style={boxCss({
