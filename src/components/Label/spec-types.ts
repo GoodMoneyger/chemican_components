@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@40d8b5d61190da60a7bc5c6d383f1ef2373e8573 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@6075dd5b8b2803f2f4bd941703a5d06a895aa92b (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -713,4 +713,22 @@ export interface TemplateAccess {
    * Department ids, sub-departments included. None means the whole company; an empty list is refused, so removing the last department cannot hide the template from everyone.
    */
   departments?: [string, ...string[]] | null;
+}
+/**
+ * One reason a label cannot be saved or downloaded. The label editor turns the code into a message.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "ValueProblem".
+ */
+export interface ValueProblem {
+  code: "unknown_field" | "wrong_kind" | "too_long" | "per_print_not_saved" | "empty";
+  key: string;
+  /**
+   * too_long: the value's length.
+   */
+  length?: number | null;
+  /**
+   * too_long: the field's character limit.
+   */
+  limit?: number | null;
 }
