@@ -26,8 +26,9 @@ export function valueText(
   return items
     .map((s) =>
       pattern
-        .replace('{code}', s.code ?? '')
-        .replace('{text}', s.text)
+        .replace(/\{(code|text)\}/g, (_, key: string) =>
+          key === 'code' ? (s.code ?? '') : s.text
+        )
         .trim()
     )
     .join(format.join ?? '\n');

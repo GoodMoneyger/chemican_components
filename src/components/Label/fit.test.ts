@@ -142,6 +142,28 @@ describe('statement format', () => {
       'P210 熱から遠ざけること。 P233 容器を密閉しておくこと。'
     );
   });
+
+  it('fills repeated placeholders and keeps dollar signs in the text', () => {
+    const values = {
+      p: {
+        statements: [{ code: 'P1', text: 'costs $& and $1' }],
+        origin: 'sds' as const,
+      },
+    };
+    const field = {
+      key: 'p',
+      label: 'P',
+      kind: 'statement_list' as const,
+      source: {
+        type: 'sds' as const,
+        path: 'section2.p_statements.prevention',
+        format: { pattern: '{code}: {text} ({code})' },
+      },
+    };
+    expect(resolveContent('{{p}}', values, [field])).toBe(
+      'P1: costs $& and $1 (P1)'
+    );
+  });
 });
 
 describe('layoutPictograms', () => {
