@@ -198,3 +198,13 @@ HideKeywords.args = {
   hideKeywords: true,
   initialKeywords: ['アセトン', '67-64-1'],
 };
+
+/**
+ * Pasting lines or tab-separated cells (as copied from a spreadsheet) adds
+ * each one as a keyword. Commas are kept, so `1,2-ジクロロエタン` stays whole.
+ */
+export const SplitPastedText = Template.bind({});
+SplitPastedText.args = {
+  ...defaultArgs,
+  splitPastedText: (text: string) => text.split(/[\r\n\t]+/),
+};
