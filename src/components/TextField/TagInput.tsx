@@ -89,48 +89,46 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       return new RegExp(escapedSeparators.join('|'));
     }, [separators]);
 
-    // Helper: Check if tag is valid
-    const isTagValid = useCallback(
-      (tag: string): boolean => {
-        if (!tag) return false;
-        if (!allowDuplicates && tags.includes(tag)) return false;
-        if (maxTags && tags.length >= maxTags) return false;
-        return true;
-      },
-      [tags, allowDuplicates, maxTags]
-    );
+    // Helper: Add tags. Each one is checked against the tags before it, so
+    // a batch can't add duplicates or go past maxTags.
+    const addTags = useCallback(
+      (rawTags: string[]) => {
+        const nextTags = [...tags];
+        let error: React.ReactNode = null;
 
-    // Helper: Add tag
-    const addTag = useCallback(
-      (rawTag: string) => {
-        const tag = rawTag.trim();
+        for (const rawTag of rawTags) {
+          const tag = rawTag.trim();
+          if (!tag) continue;
+          if (!allowDuplicates && nextTags.includes(tag)) continue;
+          if (maxTags && nextTags.length >= maxTags) break;
 
-        // Check built-in validation first
-        if (!isTagValid(tag)) {
-          return;
-        }
-
-        // Run custom validation if provided
-        if (onValidateTag) {
-          const validationResult = onValidateTag(tag);
-          if (!validationResult.valid) {
-            // Set error message (custom or default)
-            setValidationError(
-              validationResult.error ?? defaultValidationError
-            );
-            return;
+          if (onValidateTag) {
+            const validationResult = onValidateTag(tag);
+            if (!validationResult.valid) {
+              error = validationResult.error ?? defaultValidationError;
+              continue;
+            }
           }
+
+          nextTags.push(tag);
         }
 
-        // All validation passed - add the tag and clear any errors
-        onChange([...tags, tag]);
+        if (error) {
+          setValidationError(error);
+        }
+        if (nextTags.length === tags.length) return;
+
+        onChange(nextTags);
         setInputValue('');
-        setValidationError(null);
+        if (!error) {
+          setValidationError(null);
+        }
       },
       [
         tags,
         onChange,
-        isTagValid,
+        allowDuplicates,
+        maxTags,
         setInputValue,
         onValidateTag,
         defaultValidationError,
@@ -155,20 +153,20 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         if (lastChar && separators.includes(lastChar)) {
           const tagValue = newValue.slice(0, -1);
           if (tagValue) {
-            addTag(tagValue);
+            addTags([tagValue]);
           }
           return;
         }
 
         const parts = newValue.split(separatorRegex);
         if (parts.length > 1) {
-          parts.filter(Boolean).forEach((part) => addTag(part));
+          addTags(parts);
           return;
         }
 
         setInputValue(newValue);
       },
-      [separators, separatorRegex, addTag, setInputValue]
+      [separators, separatorRegex, addTags, setInputValue]
     );
 
     // Handle key down - Enter and Backspace
@@ -176,7 +174,7 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && inputValue.trim()) {
           e.preventDefault();
-          addTag(inputValue);
+          addTags([inputValue]);
         }
 
         if (
@@ -188,18 +186,18 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
           removeTag(tags.length - 1);
         }
       },
-      [inputValue, tags.length, addTag, removeTag]
+      [inputValue, tags.length, addTags, removeTag]
     );
 
     // Handle blur - add current value as tag if not empty
     const handleBlur = useCallback(() => {
       if (inputValue.trim()) {
-        addTag(inputValue);
+        addTags([inputValue]);
       }
       setIsFocused(false);
       // Clear validation error on blur
       setValidationError(null);
-    }, [inputValue, addTag]);
+    }, [inputValue, addTags]);
 
     const isDisabled = disabled || (maxTags ? tags.length >= maxTags : false);
     const showPlaceholder = tags.length === 0 && !inputValue;
