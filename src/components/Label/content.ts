@@ -10,6 +10,7 @@ export function placeholderKeys(content: string): string[] {
 /**
  * The text a field puts on the label. Statements follow the field's SDS format
  * (pattern with {code} and {text}, limit, join); without one they go one per line.
+ * Other placeholders in the pattern are dropped.
  */
 export function valueText(
   value: FieldValue | undefined,
@@ -26,8 +27,8 @@ export function valueText(
   return items
     .map((s) =>
       pattern
-        .replace(/\{(code|text)\}/g, (_, key: string) =>
-          key === 'code' ? (s.code ?? '') : s.text
+        .replace(/\{(\w+)\}/g, (_, key: string) =>
+          key === 'code' ? (s.code ?? '') : key === 'text' ? s.text : ''
         )
         .trim()
     )

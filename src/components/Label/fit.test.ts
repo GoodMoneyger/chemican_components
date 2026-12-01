@@ -164,6 +164,28 @@ describe('statement format', () => {
       'P1: costs $& and $1 (P1)'
     );
   });
+
+  it('drops placeholders a statement cannot fill', () => {
+    const values = {
+      h: {
+        statements: [{ code: 'H225', text: '引火性の高い液体及び蒸気' }],
+        origin: 'sds' as const,
+      },
+    };
+    const field = {
+      key: 'h',
+      label: 'H',
+      kind: 'statement_list' as const,
+      source: {
+        type: 'sds' as const,
+        path: 'section2.h_statements',
+        format: { pattern: '{name} {code}: {text}' },
+      },
+    };
+    expect(resolveContent('{{h}}', values, [field])).toBe(
+      'H225: 引火性の高い液体及び蒸気'
+    );
+  });
 });
 
 describe('layoutPictograms', () => {
