@@ -17,6 +17,7 @@ import type {
   TextElement,
 } from './spec-types';
 import { KEEP_LINE_WHOLE, textCss, textWidth, wholeLines } from './textStyle';
+import './label.css';
 
 type Element = TemplateDocument['elements'][number];
 

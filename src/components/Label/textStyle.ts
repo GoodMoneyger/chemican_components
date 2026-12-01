@@ -24,8 +24,8 @@ export function textWidth(element: TextElement, boxWidth: string): string {
   return spacing ? `calc(${boxWidth} + ${spacing}em)` : boxWidth;
 }
 
-// Templates name 'Noto Sans JP' or 'Noto Sans'; both are drawn with the bundled NotoSansJP, never a system
-// font, so every machine breaks lines the same way.
+// Templates name 'Noto Sans JP' or 'Noto Sans'; both are drawn with the bundled NotoSansJP from label.css,
+// never a system font, so every machine breaks lines the same way.
 
 /** CSS for a text element's text. The renderer and the measuring both use it, so they break lines the same way. */
 export function textCss(
@@ -35,7 +35,7 @@ export function textCss(
   const s = element.style;
   const columns = element.columns ?? 1;
   return {
-    fontFamily: "'NotoSansJP', sans-serif",
+    fontFamily: "'LabelNotoSansJP', sans-serif",
     fontSize: `${fontSizePt}pt`,
     fontWeight: s.fontWeight === 'bold' ? 700 : 400,
     fontStyle: s.fontStyle ?? 'normal',
