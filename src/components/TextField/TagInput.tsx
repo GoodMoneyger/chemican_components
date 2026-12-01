@@ -35,6 +35,11 @@ export interface TagInputProps
   onValidateTag?: (tag: string) => { valid: boolean; error?: React.ReactNode };
   defaultValidationError?: React.ReactNode;
   tagColorCode?: TagColorCode;
+  /**
+   * Splits pasted text into tags. When it returns more than one, they are
+   * added as tags instead of being pasted into the input.
+   */
+  splitPastedText?: (text: string) => string[];
 }
 
 export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
@@ -59,6 +64,8 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       onValidateTag,
       defaultValidationError = 'Invalid tag',
       tagColorCode = 0,
+      splitPastedText,
+      onPaste,
       ...inputProps
     },
     ref
@@ -199,6 +206,18 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       setValidationError(null);
     }, [inputValue, addTags]);
 
+    const handlePaste = useCallback(
+      (e: React.ClipboardEvent<HTMLInputElement>) => {
+        onPaste?.(e);
+        if (!splitPastedText || e.defaultPrevented) return;
+        const pasted = splitPastedText(e.clipboardData.getData('text'));
+        if (pasted.filter((tag) => tag.trim()).length <= 1) return;
+        e.preventDefault();
+        addTags(pasted);
+      },
+      [onPaste, splitPastedText, addTags]
+    );
+
     const isDisabled = disabled || (maxTags ? tags.length >= maxTags : false);
     const showPlaceholder = tags.length === 0 && !inputValue;
     const hasPrefix = !!prefixIcon;
@@ -249,6 +268,7 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
               onKeyDown={guardKeyHandler(handleKeyDown)}
               onFocus={() => setIsFocused(true)}
               onBlur={handleBlur}
+              onPaste={handlePaste}
               onCompositionStart={compositionHandlers.onCompositionStart}
               onCompositionEnd={compositionHandlers.onCompositionEnd}
               placeholder={showPlaceholder ? placeholder : ''}

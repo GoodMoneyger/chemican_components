@@ -145,6 +145,30 @@ export const WithTagColor: Story = {
   render: () => <WithTagColorExample />,
 };
 
+function SplitPastedTextExample() {
+  const [tags, setTags] = useState<string[]>([]);
+  return (
+    <div className="w-96">
+      <TextField.TagInput
+        value={tags}
+        onChange={setTags}
+        separators={['\n', '\t']}
+        allowDuplicates={false}
+        splitPastedText={(text) => text.split(/[\r\n\t]+/)}
+        placeholder="Paste a column or row copied from a spreadsheet"
+      />
+    </div>
+  );
+}
+
+/**
+ * Pasting lines or tab-separated cells adds each one as a tag. Commas are
+ * kept, so `1,2-ジクロロエタン` stays whole.
+ */
+export const SplitPastedText: Story = {
+  render: () => <SplitPastedTextExample />,
+};
+
 function DisabledExample() {
   const [tags, setTags] = useState<string[]>(['excluded', 'keywords']);
   return (

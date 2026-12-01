@@ -3,6 +3,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TagInput } from '../TextField/TagInput';
 import { TooltipProvider } from '../Tooltip';
 
 import { SearchBar } from './SearchBar';
@@ -75,6 +76,13 @@ describe.each([
         />
       ),
   },
+  {
+    component: 'TagInput',
+    renderWith: (onAdd: (values: string[]) => void) =>
+      render(
+        <TagInput value={[]} onChange={onAdd} splitPastedText={splitLines} />
+      ),
+  },
 ])('$component with the spec paste examples', ({ renderWith }) => {
   it.each(specCases)('splits $name', ({ text, expected }) => {
     const onAdd = vi.fn();
@@ -138,5 +146,41 @@ describe('SearchBar splitPastedText', () => {
 
     expect(paste('a\nb').defaultPrevented).toBe(false);
     expect(onSearch).not.toHaveBeenCalled();
+  });
+});
+
+describe('TagInput splitPastedText', () => {
+  it('adds every pasted line as a tag in one change', () => {
+    const onChange = vi.fn();
+    render(
+      <TagInput
+        value={['67-64-1']}
+        onChange={onChange}
+        allowDuplicates={false}
+        maxTags={4}
+        splitPastedText={splitLines}
+      />
+    );
+
+    const event = paste('75-09-2\n67-64-1\n75-09-2\n71-43-2\n108-88-3');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith([
+      '67-64-1',
+      '75-09-2',
+      '71-43-2',
+      '108-88-3',
+    ]);
+  });
+
+  it('pastes as usual when the text makes one tag', () => {
+    const onChange = vi.fn();
+    render(
+      <TagInput value={[]} onChange={onChange} splitPastedText={splitLines} />
+    );
+
+    expect(paste('1,2-ジクロロエタン').defaultPrevented).toBe(false);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
