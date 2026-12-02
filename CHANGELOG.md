@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.19.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.18.0...v1.19.0) (2026-12-02)
+
+### Features
+
+* **label:** Add label renderer for templates from the label spec ([4fe07bf](https://github.com/GoodMoneyger/chemican_components/commit/4fe07bfce67028a504dd0e494773615ada01a766)), references [#223](https://github.com/GoodMoneyger/chemican_components/issues/223)
+* **searchbar:** Split pasted text into keywords ([0606f5b](https://github.com/GoodMoneyger/chemican_components/commit/0606f5bc1988d2157d87f23a22cc9c52a14a9dd2))
+* **textfield:** Split pasted text into tags ([a72ee50](https://github.com/GoodMoneyger/chemican_components/commit/a72ee5083e9025db9901d9071356fc5c5273138b))
+
+### Bug Fixes
+
+* **deps:** Keep @figma/code-connect at ^1.4.9 ([8155c7f](https://github.com/GoodMoneyger/chemican_components/commit/8155c7f3263495f190204b14568df64baba0e296))
+* **deps:** move @figma/code-connect to devDependencies ([980126d](https://github.com/GoodMoneyger/chemican_components/commit/980126d3c6a51b051f3df927574c370399edd8f5))
+* **deps:** Remove @figma/code-connect, which is no longer used ([df55b5c](https://github.com/GoodMoneyger/chemican_components/commit/df55b5ce8c56e931009ff942b8d868b0ddd78685))
+* **label:** Drop statement pattern placeholders other than code and text ([c331735](https://github.com/GoodMoneyger/chemican_components/commit/c3317356ba04384ec6e93cd43964a2a505103352))
+* **label:** Fill every code and text placeholder in a statement pattern ([7efc01b](https://github.com/GoodMoneyger/chemican_components/commit/7efc01b28a4c1d1e93530bf3ab49d2a8dab4d97e))
+* **label:** Key pictograms by position, so a repeated code does not collide ([5f7e0a6](https://github.com/GoodMoneyger/chemican_components/commit/5f7e0a6149ce07b666ad89af6b5f070c15fe94ef))
+* **label:** Lay text out again only when its content changes ([2a1d67f](https://github.com/GoodMoneyger/chemican_components/commit/2a1d67f7fa5717a1d55357d0c260998177e1bf7e))
+* **label:** Match line breaks with the original label ([cdb8bae](https://github.com/GoodMoneyger/chemican_components/commit/cdb8bae586c73f1e0e5ab10ab2491a585c0fc3fb)), references [#223](https://github.com/GoodMoneyger/chemican_components/issues/223)
+* **label:** Ship the label's own font face with the renderer ([1224c7f](https://github.com/GoodMoneyger/chemican_components/commit/1224c7f7725430f124df4db043e987f1aeaa0f28))
+* Refine Dependabot update groups and compatibility constraints ([bcfe4b5](https://github.com/GoodMoneyger/chemican_components/commit/bcfe4b53c33a097090e88a2e99d1f39c46efb7f6))
+* Refine Dependabot update strategy and grouping ([38f9fe9](https://github.com/GoodMoneyger/chemican_components/commit/38f9fe96a52e756f246c43c9ada6ae085f500dc7))
+* **textfield:** Add every part when typed text holds separators ([0eaa816](https://github.com/GoodMoneyger/chemican_components/commit/0eaa816ed4174864b4da0a6b9c74bedef1311f56))
+
+### Build
+
+* **deps:** bump basic-ftp and release-it ([697e51a](https://github.com/GoodMoneyger/chemican_components/commit/697e51a20c801a8f39e68aec37026459c23403d6))
+
+### Chores
+
+* Add Dependabot configuration ([8023e67](https://github.com/GoodMoneyger/chemican_components/commit/8023e67b8d0c271a91f992f88dac4af0933c0378))
+* **label:** Copy the spec types after the SdsInput review ([6e39a80](https://github.com/GoodMoneyger/chemican_components/commit/6e39a80e25b1e5c583ec1059d931786fae0e8ca7)), references [#223](https://github.com/GoodMoneyger/chemican_components/issues/223)
+* **label:** Copy the spec types from the label service main ([8ce648d](https://github.com/GoodMoneyger/chemican_components/commit/8ce648d8988beb1aad6990ad201389758e7d477a))
+
+### CI
+
+* **label:** Read the spec from sds_manager_label_service ([f05f2d3](https://github.com/GoodMoneyger/chemican_components/commit/f05f2d3bb483d069bf3ab7f050a76222d4b99fe9)), references [#223](https://github.com/GoodMoneyger/chemican_components/issues/223)
+* **label:** Read the spec types from the label service repo ([f06ba64](https://github.com/GoodMoneyger/chemican_components/commit/f06ba64a55edb61954988e76676cb812abce8b97)), references [#223](https://github.com/GoodMoneyger/chemican_components/issues/223)
+
 ## [1.18.0](github.com/GoodMoneyger/chemican_components/compare/v1.17.0...v1.18.0) (2026-11-28)
 
 ### Features
