@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@6075dd5b8b2803f2f4bd941703a5d06a895aa92b (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@e6e837c835746f5c3280ca52ebd99ca0f005faaf (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -7,6 +7,93 @@
  */
 export interface LabelSpec {
   [k: string]: unknown;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "AiFieldResult".
+ */
+export interface AiFieldResult {
+  /**
+   * For dropped_essential: what did not fit.
+   */
+  droppedText?: string | null;
+  key: string;
+  /**
+   * Short reason when the status is not ok.
+   */
+  reason?: string | null;
+  /**
+   * The SDS text the answer was built from.
+   */
+  sourceText?: string | null;
+  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict";
+  text?: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "AiFillField".
+ */
+export interface AiFillField {
+  /**
+   * Read only these SDS values. None: read the whole SDS markdown.
+   */
+  inputs?: {
+    /**
+     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * via the `patternProperty` "^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$".
+     */
+    [k: string]: string | string[] | null;
+  } | null;
+  instruction: string;
+  key: string;
+  /**
+   * The answer must not be longer.
+   */
+  maxChars?: number | null;
+  /**
+   * Sections to look at first when reading the whole SDS; a hint, not a filter.
+   */
+  sdsSections?: number[];
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "AiFillRequest".
+ */
+export interface AiFillRequest {
+  /**
+   * The customer; None for staff previews of global templates.
+   */
+  companyId?: string | null;
+  /**
+   * @minItems 1
+   */
+  fields: [AiFillField, ...AiFillField[]];
+  language: "ja" | "en";
+  /**
+   * SDS markdown by section; sent only when a field reads the whole SDS.
+   */
+  markdown?: {
+    [k: string]: string;
+  };
+  schemaVersion?: 1;
+  sdsId: string;
+  sdsUpdatedAt: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "AiFillResponse".
+ */
+export interface AiFillResponse {
+  fields: AiFieldResult[];
+  usage?: AiUsage | null;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "AiUsage".
+ */
+export interface AiUsage {
+  inputTokens?: number;
+  outputTokens?: number;
 }
 /**
  * Written by the AI from the SDS; customers have to check it.
@@ -36,7 +123,7 @@ export interface AiSource {
 export interface Asset {
   mimeType: "image/png" | "image/jpeg" | "image/svg+xml";
   /**
-   * Where the file is stored, e.g. a gs:// path.
+   * An image uploaded to the template (`assets/<name>`, as the upload returns it), or a PNG or JPEG data URL.
    */
   path: string;
 }
@@ -73,6 +160,56 @@ export interface Box {
   w: number;
   x: number;
   y: number;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "CheckRequest".
+ */
+export interface CheckRequest {
+  forDownload?: boolean;
+  template: TemplateRef;
+  /**
+   * LabelValues; checked against the format first.
+   */
+  values: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "TemplateRef".
+ */
+export interface TemplateRef {
+  templateId: string;
+  version: number;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "CheckResult".
+ */
+export interface CheckResult {
+  /**
+   * What blocks saving (or downloading); empty means fine.
+   */
+  problems: ValueProblem[];
+}
+/**
+ * One reason a label cannot be saved or downloaded. The label editor turns the code into a message.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "ValueProblem".
+ */
+export interface ValueProblem {
+  code: "unknown_field" | "wrong_kind" | "too_long" | "per_print_not_saved" | "empty";
+  key: string;
+  /**
+   * too_long: the value's length.
+   */
+  length?: number | null;
+  /**
+   * too_long: the field's character limit.
+   */
+  limit?: number | null;
 }
 /**
  * A company value: the same on all labels of one company.
@@ -132,7 +269,7 @@ export interface SdsFormat {
    */
   limit?: number | null;
   /**
-   * Format for each item, e.g. "{name} {concentration}".
+   * Format for each item. Statements take {code} and {text}, e.g. "{code} {text}"; components take {name}, {cas} and {concentration}, e.g. "{name} {concentration}". Other placeholders are dropped.
    */
   pattern?: string | null;
 }
@@ -153,13 +290,16 @@ export interface RuleSource {
   type: "rule";
 }
 /**
- * The same text on every label made from this template.
+ * The same value on every label made from this template.
  *
  * This interface was referenced by `LabelSpec`'s JSON-Schema
  * via the `definition` "FixedSource".
  */
 export interface FixedSource {
   type: "fixed";
+  /**
+   * The text; for an image field, the key of one of the template's assets.
+   */
   value: string;
 }
 /**
@@ -218,7 +358,7 @@ export interface FieldValue {
    */
   sourceText?: string | null;
   statements?: Statement[] | null;
-  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit";
+  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit" | "not_set";
   text?: string | null;
 }
 /**
@@ -230,6 +370,185 @@ export interface FieldValue {
 export interface Statement {
   code?: string | null;
   text: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "FillRequest".
+ */
+export interface FillRequest {
+  /**
+   * Task token for the AI agent; needed for AI fields.
+   */
+  aiToken?: string | null;
+  companyId: string;
+  /**
+   * name, address, phone, emergency_phone, logo, ... as the company has set them. A missing, null or blank value fills as not_set.
+   */
+  companyValues?: {
+    [k: string]: string | null;
+  };
+  sds: SdsInput;
+  template: TemplateRef;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsInput".
+ */
+export interface SdsInput {
+  language: "ja" | "en";
+  /**
+   * SDS markdown by section number, the sections `markdown_sections(template)` asks for.
+   */
+  markdown?: {
+    [k: string]: string;
+  };
+  product: SdsProduct;
+  schemaVersion?: 1;
+  sdsId: string;
+  /**
+   * When the SDS data was last changed, so a label can tell which state of the SDS it was filled from.
+   */
+  sdsUpdatedAt: string;
+  section1?: SdsSupplier;
+  section14?: SdsSection14;
+  section15?: SdsSection15;
+  section2?: SdsSection2;
+  section3?: SdsSection3;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsProduct".
+ */
+export interface SdsProduct {
+  code?: string | null;
+  name: string;
+  nameEn?: string | null;
+}
+/**
+ * Section 1: who supplies the product.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSupplier".
+ */
+export interface SdsSupplier {
+  address?: string | null;
+  emergencyPhone?: string | null;
+  name?: string | null;
+  phone?: string | null;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection14".
+ */
+export interface SdsSection14 {
+  hazardClass?: string | null;
+  packingGroup?: string | null;
+  properShippingName?: string | null;
+  unNumber?: string | null;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection15".
+ */
+export interface SdsSection15 {
+  laws?: SdsLawEntry[];
+}
+/**
+ * One law from section 15, with its classification words in order, for rule fields.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsLawEntry".
+ */
+export interface SdsLawEntry {
+  /**
+   * e.g. 第4類, 第2石油類, 危険等級Ⅲ, 水溶性
+   */
+  items: string[];
+  /**
+   * e.g. 消防法
+   */
+  law: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection2".
+ */
+export interface SdsSection2 {
+  hStatements?: SdsStatement[];
+  pStatements?: PrecautionaryStatements;
+  pictograms?: ("GHS01" | "GHS02" | "GHS03" | "GHS04" | "GHS05" | "GHS06" | "GHS07" | "GHS08" | "GHS09")[];
+  /**
+   * 危険 or 警告 (Danger or Warning); none when not classified.
+   */
+  signalWord?: string | null;
+}
+/**
+ * One H or P statement as the SDS gives it. Combined codes look like P303+P361+P353.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsStatement".
+ */
+export interface SdsStatement {
+  code?: string | null;
+  text: string;
+  /**
+   * official: the JIS Z 7253 wording for the code. sds: the SDS's own text, for statements without a code and for statements whose official wording has a blank (…) the SDS fills in.
+   */
+  wording?: "official" | "sds";
+}
+/**
+ * P statements by group (`p_group()` in sds_paths.py), each group in the order of the SDS.
+ * Statements without a code go to `general`.
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "PrecautionaryStatements".
+ */
+export interface PrecautionaryStatements {
+  disposal?: SdsStatement[];
+  general?: SdsStatement[];
+  prevention?: SdsStatement[];
+  response?: SdsStatement[];
+  storage?: SdsStatement[];
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsSection3".
+ */
+export interface SdsSection3 {
+  components?: SdsComponent[];
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "SdsComponent".
+ */
+export interface SdsComponent {
+  cas?: string | null;
+  /**
+   * As written in the SDS, e.g. "10 - 20 %".
+   */
+  concentration?: string | null;
+  name: string;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "FillResult".
+ */
+export interface FillResult {
+  aiUsage?: AiUsage | null;
+  sdsId: string;
+  sdsUpdatedAt: string;
+  template: TemplateRef;
+  values: LabelValues;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "LabelValues".
+ */
+export interface LabelValues {
+  schemaVersion?: 1;
+  values: {
+    [k: string]: FieldValue;
+  };
 }
 /**
  * A static image from the template's assets, or an image field such as the company logo.
@@ -540,16 +859,6 @@ export interface Page {
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "LabelValues".
- */
-export interface LabelValues {
-  schemaVersion?: 1;
-  values: {
-    [k: string]: FieldValue;
-  };
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
  * via the `definition` "ImportSource".
  */
 export interface ImportSource {
@@ -562,143 +871,43 @@ export interface ImportSource {
   pages: number;
 }
 /**
- * P statements by group (`p_group()` in sds_paths.py), each group in the order of the SDS.
- * Statements without a code go to `general`.
- *
  * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "PrecautionaryStatements".
+ * via the `definition` "Preview".
  */
-export interface PrecautionaryStatements {
-  disposal?: SdsStatement[];
-  general?: SdsStatement[];
-  prevention?: SdsStatement[];
-  response?: SdsStatement[];
-  storage?: SdsStatement[];
-}
-/**
- * One H or P statement as the SDS gives it. Combined codes look like P303+P361+P353.
- *
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsStatement".
- */
-export interface SdsStatement {
-  code?: string | null;
-  text: string;
-  /**
-   * official: the JIS Z 7253 wording for the code. sds: the SDS's own text, for statements without a code and for statements whose official wording has a blank (…) the SDS fills in.
-   */
-  wording?: "official" | "sds";
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsComponent".
- */
-export interface SdsComponent {
-  cas?: string | null;
-  /**
-   * As written in the SDS, e.g. "10 - 20 %".
-   */
-  concentration?: string | null;
-  name: string;
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsInput".
- */
-export interface SdsInput {
-  language: "ja" | "en";
-  /**
-   * SDS markdown by section number, the sections `markdown_sections(template)` asks for.
-   */
-  markdown?: {
-    [k: string]: string;
-  };
-  product: SdsProduct;
-  schemaVersion?: 1;
+export interface Preview {
   sdsId: string;
+  values: LabelValues;
+}
+/**
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "PreviewRequest".
+ */
+export interface PreviewRequest {
+  aiToken?: string | null;
   /**
-   * When the SDS data was last changed, so a label can tell which state of the SDS it was filled from.
+   * The customer whose values are used, if any.
    */
-  sdsUpdatedAt: string;
-  section1?: SdsSupplier;
-  section14?: SdsSection14;
-  section15?: SdsSection15;
-  section2?: SdsSection2;
-  section3?: SdsSection3;
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsProduct".
- */
-export interface SdsProduct {
-  code?: string | null;
-  name: string;
-  nameEn?: string | null;
-}
-/**
- * Section 1: who supplies the product.
- *
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsSupplier".
- */
-export interface SdsSupplier {
-  address?: string | null;
-  emergencyPhone?: string | null;
-  name?: string | null;
-  phone?: string | null;
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsSection14".
- */
-export interface SdsSection14 {
-  hazardClass?: string | null;
-  packingGroup?: string | null;
-  properShippingName?: string | null;
-  unNumber?: string | null;
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsSection15".
- */
-export interface SdsSection15 {
-  laws?: SdsLawEntry[];
-}
-/**
- * One law from section 15, with its classification words in order, for rule fields.
- *
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsLawEntry".
- */
-export interface SdsLawEntry {
+  companyId?: string | null;
+  companyValues?: {
+    [k: string]: string | null;
+  };
   /**
-   * e.g. 第4類, 第2石油類, 危険等級Ⅲ, 水溶性
+   * @minItems 1
+   * @maxItems 3
    */
-  items: string[];
-  /**
-   * e.g. 消防法
-   */
-  law: string;
+  sds: [SdsInput] | [SdsInput, SdsInput] | [SdsInput, SdsInput, SdsInput];
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsSection2".
+ * via the `definition` "PreviewResult".
  */
-export interface SdsSection2 {
-  hStatements?: SdsStatement[];
-  pStatements?: PrecautionaryStatements;
-  pictograms?: ("GHS01" | "GHS02" | "GHS03" | "GHS04" | "GHS05" | "GHS06" | "GHS07" | "GHS08" | "GHS09")[];
+export interface PreviewResult {
+  aiUsage?: AiUsage | null;
   /**
-   * 危険 or 警告 (Danger or Warning); none when not classified.
+   * The draft that was filled, as returned by the templates API.
    */
-  signalWord?: string | null;
-}
-/**
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "SdsSection3".
- */
-export interface SdsSection3 {
-  components?: SdsComponent[];
+  draftGeneration: string;
+  previews: Preview[];
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
@@ -713,22 +922,4 @@ export interface TemplateAccess {
    * Department ids, sub-departments included. None means the whole company; an empty list is refused, so removing the last department cannot hide the template from everyone.
    */
   departments?: [string, ...string[]] | null;
-}
-/**
- * One reason a label cannot be saved or downloaded. The label editor turns the code into a message.
- *
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "ValueProblem".
- */
-export interface ValueProblem {
-  code: "unknown_field" | "wrong_kind" | "too_long" | "per_print_not_saved" | "empty";
-  key: string;
-  /**
-   * too_long: the value's length.
-   */
-  length?: number | null;
-  /**
-   * too_long: the field's character limit.
-   */
-  limit?: number | null;
 }
