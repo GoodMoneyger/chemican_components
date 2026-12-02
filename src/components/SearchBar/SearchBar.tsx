@@ -138,6 +138,11 @@ export interface SearchBarProps
    * The bar then only holds the text being typed.
    */
   hideKeywords?: boolean;
+  /**
+   * Splits pasted text into keywords. When it returns more than one, they are
+   * added as keywords instead of being pasted into the input.
+   */
+  splitPastedText?: (text: string) => string[];
 }
 
 export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
@@ -157,6 +162,8 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
       initialKeywords,
       removeKeywordAriaLabel = 'Remove keyword',
       hideKeywords = false,
+      splitPastedText,
+      onPaste,
       ...props
     },
     ref
@@ -236,6 +243,21 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
         e.preventDefault();
       }
     };
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+      onPaste?.(e);
+      if (disabled || !splitPastedText || e.defaultPrevented) return;
+      const pasted = splitPastedText(e.clipboardData.getData('text'))
+        .map((keyword) => keyword.trim())
+        .filter(Boolean);
+      if (pasted.length <= 1) return;
+      e.preventDefault();
+      const newKeywords = [...keywords, ...pasted];
+      setKeywords(newKeywords);
+      if (searchOnKeywordAdd && onSearch) {
+        onSearch(newKeywords);
+      }
+    };
+
     // Remove keyword chip
     const handleRemoveKeyword = (idx: number) => {
       if (disabled) return; // Prevent changes if disabled
@@ -292,6 +314,7 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
                 value={value}
                 onChange={handleInputChange}
                 onKeyDown={guardKeyHandler(handleKeyDown)}
+                onPaste={handlePaste}
                 onCompositionStart={compositionHandlers.onCompositionStart}
                 onCompositionEnd={compositionHandlers.onCompositionEnd}
                 onFocus={(e) => {
