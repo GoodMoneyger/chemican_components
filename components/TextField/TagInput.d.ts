@@ -21,5 +21,10 @@ export interface TagInputProps extends Omit<React.InputHTMLAttributes<HTMLInputE
     };
     defaultValidationError?: React.ReactNode;
     tagColorCode?: TagColorCode;
+    /**
+     * Splits pasted text into tags. When it returns more than one, they are
+     * added as tags instead of being pasted into the input.
+     */
+    splitPastedText?: (text: string) => string[];
 }
 export declare const TagInput: React.ForwardRefExoticComponent<TagInputProps & React.RefAttributes<HTMLInputElement>>;

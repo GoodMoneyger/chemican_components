@@ -24,6 +24,11 @@ export interface SearchBarProps extends Omit<React.InputHTMLAttributes<HTMLInput
      * The bar then only holds the text being typed.
      */
     hideKeywords?: boolean;
+    /**
+     * Splits pasted text into keywords. When it returns more than one, they are
+     * added as keywords instead of being pasted into the input.
+     */
+    splitPastedText?: (text: string) => string[];
 }
 export declare const SearchBar: React.ForwardRefExoticComponent<SearchBarProps & React.RefAttributes<HTMLInputElement>>;
 export {};
