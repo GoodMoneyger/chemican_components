@@ -39,6 +39,11 @@ const meta: Meta<typeof Calendar> = {
       control: 'boolean',
       description: 'Whether the calendar is disabled',
     },
+    footer: {
+      control: 'text',
+      description:
+        'Content shown under the day grid, e.g. why some dates cannot be selected',
+    },
     showOutsideDays: {
       control: 'boolean',
       description: 'Whether to show days outside the current month',
@@ -84,6 +89,15 @@ export const WithDateRange: Story = {
     ...Default.args,
     minDate: new Date('2025-01-01'),
     maxDate: new Date('2025-12-31'),
+  },
+};
+
+export const WithFooter: Story = {
+  args: {
+    ...Default.args,
+    defaultMonth: new Date('2025-06-01'),
+    maxDate: new Date('2025-06-15'),
+    footer: '終了日（2025年06月15日）以前の日付を選択できます',
   },
 };
 
