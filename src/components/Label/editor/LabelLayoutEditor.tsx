@@ -22,6 +22,7 @@ import {
 import type { EditableElement, Edit, Handle } from './geometry';
 import './label-editor.css';
 
+const NO_VALUES: LabelRendererProps['values'] = {};
 const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const HANDLE_PX = 8;
 const EDGE_PX = 6;
@@ -34,8 +35,10 @@ export interface ElementMark {
 }
 
 export interface LabelLayoutEditorProps
-  extends Omit<LabelRendererProps, 'template' | 'className'> {
+  extends Omit<LabelRendererProps, 'template' | 'values' | 'className'> {
   template: TemplateDocument;
+  /** Field values to draw; without them only the template's own text and images show. */
+  values?: LabelRendererProps['values'];
   /** Called with the changed template when a drag or a key press ends. */
   onChange: (template: TemplateDocument) => void;
   /** Selected element id. Leave out to let the editor keep the selection itself. */
@@ -72,6 +75,7 @@ export function LabelLayoutEditor({
   scale = 1,
   onLayout,
   className,
+  values = NO_VALUES,
   ...rendererProps
 }: LabelLayoutEditorProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -168,6 +172,7 @@ export function LabelLayoutEditor({
     >
       <LabelRenderer
         {...rendererProps}
+        values={values}
         template={shown}
         scale={scale}
         onLayout={reportLayout}
