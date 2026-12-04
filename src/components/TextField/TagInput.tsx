@@ -244,7 +244,7 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
 
           <div
             className={cn(
-              'gap-xxs min-h-6 flex flex-1 flex-wrap items-center',
+              'gap-xxs min-h-6 min-w-0 flex flex-1 flex-wrap items-center',
               hasPrefix ? 'pl-0' : 'pl-sm',
               hasTrailing ? 'pr-0' : 'pr-sm',
               'py-xxs'
