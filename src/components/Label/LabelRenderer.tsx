@@ -2,11 +2,14 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { resolveContent } from './content';
+import { FieldOverlay } from './FieldOverlay';
+import type { LabelFieldState } from './FieldOverlay';
 import { fitText } from './fit';
 import type { TextLayout } from './fit';
 import { domMeasure } from './measure';
 import { layoutPictograms } from './pictogramLayout';
 import { GHS_PICTOGRAMS } from './pictograms';
+import { fieldRegions } from './regions';
 import type {
   Box,
   ImageElement,
@@ -31,6 +34,13 @@ export interface LabelRendererProps {
   /** Called with each text element's final box and font size, e.g. to flag fields that do not fit. */
   onLayout?: (layouts: Record<string, TextLayout>) => void;
   className?: string;
+  /** Editor states per field key. Only these fields get a box over the label; leave out to draw none, as in print. */
+  fieldStates?: Record<string, LabelFieldState>;
+  selectedField?: string | null;
+  /** Outlines every box of this field, e.g. while its row in a list is hovered. */
+  hoveredField?: string | null;
+  onFieldClick?: (key: string) => void;
+  onFieldHover?: (key: string | null) => void;
 }
 
 /**
@@ -44,42 +54,61 @@ export function LabelRenderer({
   scale = 1,
   onLayout,
   className,
+  fieldStates,
+  selectedField,
+  hoveredField,
+  onFieldClick,
+  onFieldHover,
 }: LabelRendererProps) {
   const layouts = useTextLayouts(template, values, onLayout);
+  const regions = useMemo(
+    () => (fieldStates ? fieldRegions(template, layouts) : []),
+    [fieldStates, template, layouts]
+  );
   const { widthMm, heightMm } = template.page;
+  const size = {
+    width: `${widthMm * scale}mm`,
+    height: `${heightMm * scale}mm`,
+  };
 
   return (
-    <div
-      className={className}
-      style={{
-        width: `${widthMm * scale}mm`,
-        height: `${heightMm * scale}mm`,
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        data-label-page=""
-        style={{
-          position: 'relative',
-          width: `${widthMm}mm`,
-          height: `${heightMm}mm`,
-          background: '#ffffff',
-          overflow: 'hidden',
-          transform: scale === 1 ? undefined : `scale(${scale})`,
-          transformOrigin: '0 0',
-        }}
-      >
-        {template.elements.map((element) => (
-          <ElementView
-            key={element.id}
-            element={element}
-            template={template}
-            values={values}
-            layout={layouts[element.id]}
-            resolveAsset={resolveAsset}
-          />
-        ))}
+    <div className={className} style={{ ...size, position: 'relative' }}>
+      <div style={{ ...size, overflow: 'hidden' }}>
+        <div
+          data-label-page=""
+          style={{
+            position: 'relative',
+            width: `${widthMm}mm`,
+            height: `${heightMm}mm`,
+            background: '#ffffff',
+            overflow: 'hidden',
+            transform: scale === 1 ? undefined : `scale(${scale})`,
+            transformOrigin: '0 0',
+          }}
+        >
+          {template.elements.map((element) => (
+            <ElementView
+              key={element.id}
+              element={element}
+              template={template}
+              values={values}
+              layout={layouts[element.id]}
+              resolveAsset={resolveAsset}
+            />
+          ))}
+        </div>
       </div>
+      {fieldStates && (
+        <FieldOverlay
+          regions={regions}
+          scale={scale}
+          fieldStates={fieldStates}
+          selectedField={selectedField}
+          hoveredField={hoveredField}
+          onFieldClick={onFieldClick}
+          onFieldHover={onFieldHover}
+        />
+      )}
     </div>
   );
 }
