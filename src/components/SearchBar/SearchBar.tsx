@@ -143,6 +143,11 @@ export interface SearchBarProps
    * added as keywords instead of being pasted into the input.
    */
   splitPastedText?: (text: string) => string[];
+  /**
+   * Keeps at most this many keywords. Keywords added past it, by typing,
+   * pasting or `initialKeywords`, are dropped.
+   */
+  maxKeywords?: number;
 }
 
 export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
@@ -163,6 +168,7 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
       removeKeywordAriaLabel = 'Remove keyword',
       hideKeywords = false,
       splitPastedText,
+      maxKeywords,
       onPaste,
       ...props
     },
@@ -170,8 +176,11 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
   ) => {
     const disabled = disabledProp || state === 'disabled';
 
-    const [keywords, setKeywords] = React.useState<string[]>(
-      initialKeywords ?? []
+    const capKeywords = (next: string[]) =>
+      maxKeywords === undefined ? next : next.slice(0, maxKeywords);
+
+    const [keywords, setKeywords] = React.useState<string[]>(() =>
+      capKeywords(initialKeywords ?? [])
     );
     const [inputFocused, setInputFocused] = React.useState(false);
 
@@ -212,7 +221,7 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (disabled) return;
       if (e.key === 'Enter' && value.trim()) {
-        const newKeywords = [...keywords, value.trim()];
+        const newKeywords = capKeywords([...keywords, value.trim()]);
         setKeywords(newKeywords);
         if (onChange) {
           const event = {
@@ -251,7 +260,7 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
         .filter(Boolean);
       if (pasted.length <= 1) return;
       e.preventDefault();
-      const newKeywords = [...keywords, ...pasted];
+      const newKeywords = capKeywords([...keywords, ...pasted]);
       setKeywords(newKeywords);
       if (searchOnKeywordAdd && onSearch) {
         onSearch(newKeywords);
@@ -368,7 +377,7 @@ export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
             onClick={() => {
               let finalKeywords = keywords;
               if (value.trim()) {
-                finalKeywords = [...keywords, value.trim()];
+                finalKeywords = capKeywords([...keywords, value.trim()]);
                 setKeywords(finalKeywords);
                 if (onChange) {
                   onChange({
