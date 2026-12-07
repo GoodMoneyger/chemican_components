@@ -43,6 +43,12 @@ export interface CalendarProps
    */
   disabled?: boolean;
   /**
+   * Content shown under the day grid, e.g. why some dates cannot be selected.
+   * Screen readers announce it only when it changes while the calendar is
+   * already shown, not when the calendar first appears.
+   */
+  footer?: React.ReactNode;
+  /**
    * Custom class name for the calendar container.
    */
   className?: string;
@@ -90,6 +96,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       minDate,
       maxDate,
       disabled = false,
+      footer,
       className,
       showOutsideDays = true,
       fixedWeeks = true,
@@ -181,6 +188,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
           endMonth={navEndMonth}
           showOutsideDays={showOutsideDays}
           fixedWeeks={fixedWeeks}
+          footer={footer}
           defaultMonth={defaultMonth || selectedDate || new Date()}
           autoFocus={false}
           classNames={(() => {
@@ -222,7 +230,12 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
               today: `text-interactive-primary-active border-surface-warning [&>button]:!border-interactive-default`,
               selected: `[&>button]:!bg-input-selected [&>button]:!text-body-inverse [&>button]:!font-bold hover:[&>button]:!bg-input-selected hover:[&>button]:!border-transparent hover:[&>button]:!text-body-inverse`,
               outside: `text-body-secondary text-md border border-transparent`,
-              disabled: `text-body-disabled text-md leading-none tracking-normal cursor-not-allowed`,
+              // `!` so the color wins over `day` and `outside`, which set
+              // one on the same element.
+              disabled: `!text-body-disabled text-md leading-none tracking-normal [&>button]:!cursor-not-allowed [&>button]:hover:bg-transparent`,
+
+              // `w-0 min-w-full` keeps a long footer from widening the calendar.
+              footer: `mt-xs px-xxs w-0 min-w-full text-sm text-body-secondary`,
             };
           })()}
         />
