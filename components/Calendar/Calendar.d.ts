@@ -25,6 +25,12 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
      */
     disabled?: boolean;
     /**
+     * Content shown under the day grid, e.g. why some dates cannot be selected.
+     * Screen readers announce it only when it changes while the calendar is
+     * already shown, not when the calendar first appears.
+     */
+    footer?: React.ReactNode;
+    /**
      * Custom class name for the calendar container.
      */
     className?: string;

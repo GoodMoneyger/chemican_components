@@ -22,6 +22,12 @@ export interface DatePickerProps extends Omit<React.InputHTMLAttributes<HTMLInpu
      */
     maxDate?: Date;
     /**
+     * Content shown under the calendar's day grid, e.g. why some dates cannot
+     * be selected. It is not announced when the popover opens, so point
+     * `aria-describedby` at your own text if the field should carry the reason.
+     */
+    calendarFooter?: React.ReactNode;
+    /**
      * Whether the date picker is disabled.
      */
     disabled?: boolean;
