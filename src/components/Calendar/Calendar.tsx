@@ -44,7 +44,8 @@ export interface CalendarProps
   disabled?: boolean;
   /**
    * Content shown under the day grid, e.g. why some dates cannot be selected.
-   * Announced to screen readers when it changes.
+   * Screen readers announce it only when it changes while the calendar is
+   * already shown, not when the calendar first appears.
    */
   footer?: React.ReactNode;
   /**
