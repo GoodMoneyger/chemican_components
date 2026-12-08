@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.19.1](https://github.com/GoodMoneyger/chemican_components/compare/v1.19.0...v1.19.1) (2026-12-08)
+
+### Bug Fixes
+
+* **calendar:** Show disabled days as disabled and add a footer for the reason ([#236](https://github.com/GoodMoneyger/chemican_components/issues/236)) ([a1f0c89](https://github.com/GoodMoneyger/chemican_components/commit/a1f0c89b953a6504012456aefd6cc1521bebdb12))
+
+### Build
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([e3d2b30](https://github.com/GoodMoneyger/chemican_components/commit/e3d2b306d0d70d4a00ada52dba61af125a133faa))
+* **deps:** bump the github-actions group across 1 directory with 2 updates ([42591c3](https://github.com/GoodMoneyger/chemican_components/commit/42591c36a8c45bdfc7febb574b35b65d476ed166))
+* **deps:** bump the npm-minor-patch group across 1 directory with 25 updates ([7db9da2](https://github.com/GoodMoneyger/chemican_components/commit/7db9da254e868e4a7dd40dd6a8e9902939cdeba5))
+
+### Chores
+
+* **label:** Copy the spec types after the PDF output ([5c991eb](https://github.com/GoodMoneyger/chemican_components/commit/5c991eb9f40b94a6a3360a3de07e68645e6cb5d5))
+* **label:** Copy the spec types after the templates API and fill ([2484a4c](https://github.com/GoodMoneyger/chemican_components/commit/2484a4cbabd0b088a642bc4b8136a5af8a1542d8))
+
 ## [1.19.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.18.0...v1.19.0) (2026-12-02)
 
 ### Features
