@@ -3,14 +3,15 @@ import type { TextLayout } from './fit';
 import type { Box, TemplateDocument } from './spec-types';
 
 export interface FieldRegion {
-  field: string;
+  /** Fields the element shows, in the order they first appear. */
+  fields: string[];
   elementId: string;
   box: Box;
   rotation: number;
 }
 
 /**
- * Where each field is drawn: one region per element that shows it, in document order.
+ * Where fields are drawn: one region per element that shows at least one, in document order.
  * Text elements use their fitted box when one is known.
  */
 export function fieldRegions(
@@ -33,16 +34,14 @@ export function fieldRegions(
       keys = [element.field];
       box = element;
     }
-    if (!box) continue;
+    if (!box || keys.length === 0) continue;
     const { x, y, w, h } = box;
-    const rotation = 'rotation' in element ? (element.rotation ?? 0) : 0;
-    for (const field of Array.from(new Set(keys)))
-      regions.push({
-        field,
-        elementId: element.id,
-        box: { x, y, w, h },
-        rotation,
-      });
+    regions.push({
+      fields: Array.from(new Set(keys)),
+      elementId: element.id,
+      box: { x, y, w, h },
+      rotation: 'rotation' in element ? (element.rotation ?? 0) : 0,
+    });
   }
   return regions;
 }

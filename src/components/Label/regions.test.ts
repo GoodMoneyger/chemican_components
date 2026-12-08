@@ -13,7 +13,7 @@ const template = (
 });
 
 describe('fieldRegions', () => {
-  it('gives each field of a text element the element box', () => {
+  it('gives a text element one region with each of its fields once', () => {
     const regions = fieldRegions(
       template([
         {
@@ -28,7 +28,8 @@ describe('fieldRegions', () => {
         },
       ])
     );
-    expect(regions.map((r) => r.field)).toEqual(['lot', 'produced']);
+    expect(regions).toHaveLength(1);
+    expect(regions[0]?.fields).toEqual(['lot', 'produced']);
     expect(regions[0]?.box).toEqual({ x: 1, y: 2, w: 30, h: 5 });
   });
 
@@ -49,6 +50,24 @@ describe('fieldRegions', () => {
       { name: { box: { x: 0, y: 0, w: 20, h: 8 }, fontSizePt: 6, fits: true } }
     );
     expect(regions[0]?.box).toEqual({ x: 0, y: 0, w: 20, h: 8 });
+  });
+
+  it('skips text elements without fields', () => {
+    const regions = fieldRegions(
+      template([
+        {
+          id: 'title',
+          type: 'text',
+          x: 0,
+          y: 0,
+          w: 10,
+          h: 5,
+          content: '安全データ',
+          style: { fontSizePt: 8 },
+        },
+      ])
+    );
+    expect(regions).toEqual([]);
   });
 
   it('includes image, pictogram and barcode fields and skips static elements', () => {
@@ -78,10 +97,10 @@ describe('fieldRegions', () => {
         },
       ] as TemplateDocument['elements'])
     );
-    expect(regions.map((r) => [r.elementId, r.field])).toEqual([
-      ['logo', 'logo'],
-      ['pics', 'pictograms'],
-      ['jan', 'jan_code'],
+    expect(regions.map((r) => [r.elementId, r.fields])).toEqual([
+      ['logo', ['logo']],
+      ['pics', ['pictograms']],
+      ['jan', ['jan_code']],
     ]);
   });
 });

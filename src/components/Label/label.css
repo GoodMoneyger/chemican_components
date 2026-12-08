@@ -28,8 +28,13 @@
   pointer-events: none;
 }
 
+[data-label-region] {
+  position: absolute;
+}
+
 [data-label-field] {
   position: absolute;
+  inset: 0;
   box-sizing: border-box;
   border-radius: 2px;
   outline: 1px solid transparent;
@@ -42,13 +47,11 @@
 }
 
 [data-label-field][data-status='todo'] {
-  --label-pulse: 234 88 12;
   outline: 2px solid #ea580c;
   background: rgb(234 88 12 / 8%);
 }
 
 [data-label-field][data-status='required'] {
-  --label-pulse: 229 57 53;
   outline: 2px solid #e53935;
   background: rgb(229 57 53 / 6%);
 }
@@ -68,11 +71,18 @@
   outline-offset: 2px;
 }
 
-[data-label-marker] {
+[data-label-markers] {
   position: absolute;
   top: -9px;
   left: -9px;
   z-index: 1;
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+}
+
+[data-label-marker] {
+  flex: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -82,8 +92,29 @@
   text-align: center;
 }
 
-[data-label-field][data-status='todo'] > [data-label-marker],
-[data-label-field][data-status='required'] > [data-label-marker] {
+[data-label-marker][role='button'] {
+  cursor: pointer;
+}
+
+[data-label-marker][data-selected] {
+  transform: scale(1.25);
+}
+
+[data-label-marker]:focus-visible {
+  outline: 2px solid #197a70;
+  outline-offset: 2px;
+}
+
+[data-label-marker][data-status='todo'] {
+  --label-pulse: 234 88 12;
+}
+
+[data-label-marker][data-status='required'] {
+  --label-pulse: 229 57 53;
+}
+
+[data-label-marker][data-status='todo'],
+[data-label-marker][data-status='required'] {
   animation: chemican-label-pulse 1.6s ease-in-out infinite;
 }
 
