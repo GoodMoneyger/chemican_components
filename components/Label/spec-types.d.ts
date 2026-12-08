@@ -858,6 +858,31 @@ export interface ImportSource {
     pages: number;
 }
 /**
+ * A saved label as PDF. The caller checks the values first (`/check` with `for_download`).
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "PdfRequest".
+ */
+export interface PdfRequest {
+    /**
+     * A label never saved: printed with a watermark.
+     */
+    draft?: boolean;
+    /**
+     * This print's per-print values (lot, date ...) by field key; a missing one stays blank.
+     */
+    printValues?: {
+        [k: string]: string;
+    };
+    template: TemplateRef;
+    /**
+     * The saved LabelValues, without per-print values.
+     */
+    values: {
+        [k: string]: unknown;
+    };
+}
+/**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
  * via the `definition` "Preview".
  */
