@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.20.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.19.1...v1.20.0) (2026-12-08)
+
+### Features
+
+* **label:** Add a layout editor to move and resize label boxes ([4bce0dc](https://github.com/GoodMoneyger/chemican_components/commit/4bce0dc041bc95349a8ab3167349de5d36fc25ac))
+* **label:** Show editor states over the label: markers, selection, to check ([b0ea2ec](https://github.com/GoodMoneyger/chemican_components/commit/b0ea2ec6cbf9f066426ddb58e8b6618e526820e0))
+
+### Bug Fixes
+
+* **label:** Hover over status outlines, barcode fields, pulse per status ([825433f](https://github.com/GoodMoneyger/chemican_components/commit/825433ffd8d0ba8780586b7ff3712d29e2dbc89c))
+* **label:** Let the layout editor draw a template without values ([682fafa](https://github.com/GoodMoneyger/chemican_components/commit/682fafad32c8dd119584a83b1870eb7750f11e06))
+* **label:** Match max box grips to rotation and grow, skip edits that change nothing ([093653b](https://github.com/GoodMoneyger/chemican_components/commit/093653bc9e598bffef3563bfc4fe00fbbd95f11c))
+* **label:** One box per element, markers side by side for shared text ([57808c7](https://github.com/GoodMoneyger/chemican_components/commit/57808c7dccf0badb7ee9b8f64426d03204d4d46a))
+* **label:** Use the Tag accent tokens for the editor overlay colours ([f680d60](https://github.com/GoodMoneyger/chemican_components/commit/f680d601b5c64db9894ee4080bea5cca95b60565))
+
+### Performance
+
+* **label:** Keep text measurements once the fonts are loaded ([274386b](https://github.com/GoodMoneyger/chemican_components/commit/274386ba874c23a46966be679f375da3e41c8137))
+
+### Chores
+
+* **label:** Copy the spec types after the PDF request ([be89b1a](https://github.com/GoodMoneyger/chemican_components/commit/be89b1a0a48ef5fb18dd09b2dddded12071cf9e7))
+* **label:** Copy the spec types after the PDF request ([bbd389f](https://github.com/GoodMoneyger/chemican_components/commit/bbd389f701c675986186efcff8eddd23a5813666))
+
+### CI
+
+* **label:** Check the copied spec types only on label PRs and each weekday ([4d14785](https://github.com/GoodMoneyger/chemican_components/commit/4d1478533a85e6f04d9f478ae998f8733e4acfcf))
+* **label:** Drop the weekday run of the spec types check ([cee66d1](https://github.com/GoodMoneyger/chemican_components/commit/cee66d1895f8d6f9874a83153543e697e121e47a))
+
 ## [1.19.1](https://github.com/GoodMoneyger/chemican_components/compare/v1.19.0...v1.19.1) (2026-12-08)
 
 ### Bug Fixes
