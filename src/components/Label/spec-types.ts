@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@e6e837c835746f5c3280ca52ebd99ca0f005faaf (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@0108b7c0e4216e36b39576bf3d6bcf99b94174f8 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -869,6 +869,31 @@ export interface ImportSource {
   method: "vector" | "ocr";
   pageIndex: number;
   pages: number;
+}
+/**
+ * A saved label as PDF. The caller checks the values first (`/check` with `for_download`).
+ *
+ * This interface was referenced by `LabelSpec`'s JSON-Schema
+ * via the `definition` "PdfRequest".
+ */
+export interface PdfRequest {
+  /**
+   * A label never saved: printed with a watermark.
+   */
+  draft?: boolean;
+  /**
+   * This print's per-print values (lot, date ...) by field key; a missing one stays blank.
+   */
+  printValues?: {
+    [k: string]: string;
+  };
+  template: TemplateRef;
+  /**
+   * The saved LabelValues, without per-print values.
+   */
+  values: {
+    [k: string]: unknown;
+  };
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
