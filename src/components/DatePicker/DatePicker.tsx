@@ -37,6 +37,12 @@ export interface DatePickerProps
    */
   maxDate?: Date;
   /**
+   * Content shown under the calendar's day grid, e.g. why some dates cannot
+   * be selected. It is not announced when the popover opens, so point
+   * `aria-describedby` at your own text if the field should carry the reason.
+   */
+  calendarFooter?: React.ReactNode;
+  /**
    * Whether the date picker is disabled.
    */
   disabled?: boolean;
@@ -122,6 +128,7 @@ export const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
       defaultValue,
       minDate,
       maxDate,
+      calendarFooter,
       disabled = false,
       error = false,
       invalid = false,
@@ -259,6 +266,7 @@ export const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
               {...(parsedMinDate && { minDate: parsedMinDate })}
               {...(parsedMaxDate && { maxDate: parsedMaxDate })}
               disabled={!isValidDateRange}
+              footer={calendarFooter}
               showOutsideDays={true}
               fixedWeeks={true}
               defaultMonth={selectedDate || new Date()}

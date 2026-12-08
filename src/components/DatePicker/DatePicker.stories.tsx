@@ -34,6 +34,11 @@ const meta: Meta<typeof DatePicker> = {
       control: 'date',
       description: 'The maximum selectable date',
     },
+    calendarFooter: {
+      control: 'text',
+      description:
+        "Content shown under the calendar's day grid, e.g. why some dates cannot be selected",
+    },
     formatDate: {
       control: false,
       description: 'Custom formatting function for the selected date',
@@ -276,4 +281,15 @@ Either way every week of the month stays reachable.
       </div>
     </div>
   ),
+};
+
+// Limited range - dates outside it are disabled, and the footer says why
+export const LimitedRange: Story = {
+  args: {
+    placeholder: '開始',
+    defaultValue: new Date('2025-06-10'),
+    maxDate: new Date('2025-06-15'),
+    calendarFooter: '終了日（2025年06月15日）以前の日付を選択できます',
+    defaultOpen: true,
+  },
 };
