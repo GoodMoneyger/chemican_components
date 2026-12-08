@@ -1,0 +1,115 @@
+/* Plain CSS, no Tailwind: the editor runs inside MUI screens in admin. Strokes keep their screen width at any scale. */
+
+[data-label-editor] {
+  position: relative;
+  color: #7d8a86;
+}
+
+[data-label-editor-overlay] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+
+[data-label-editor-overlay] * {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-label-editor-overlay] [data-box] {
+  fill: currentColor;
+  fill-opacity: 0.06;
+  stroke: currentColor;
+  stroke-width: 1px;
+  cursor: move;
+}
+
+[data-label-editor-overlay] [data-box]:hover {
+  fill-opacity: 0.14;
+}
+
+[data-label-editor-overlay] [data-box][data-dashed] {
+  stroke-dasharray: 4 3;
+}
+
+[data-label-editor-overlay] [data-box][data-selected] {
+  fill-opacity: 0.16;
+  stroke: #2563eb;
+  stroke-width: 2px;
+}
+
+[data-label-editor-overlay] [data-box][data-overflowing] {
+  stroke: #dc2626;
+  stroke-width: 2px;
+}
+
+[data-label-editor-overlay] [data-max-box] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+
+[data-label-editor-overlay] [data-max-edge] {
+  fill: transparent;
+}
+
+[data-label-editor-overlay] [data-max-edge]:hover {
+  fill: #0d9488;
+  fill-opacity: 0.35;
+}
+
+[data-label-editor-overlay] [data-max-handle] {
+  fill: #ffffff;
+  stroke: #0d9488;
+  stroke-width: 1.5px;
+}
+
+[data-label-editor-overlay] [data-handle] {
+  fill: #ffffff;
+  stroke: #2563eb;
+  stroke-width: 1.5px;
+}
+
+[data-max-edge='n'],
+[data-max-edge='s'],
+[data-handle='n'],
+[data-handle='s'] {
+  cursor: ns-resize;
+}
+
+[data-max-edge='e'],
+[data-max-edge='w'],
+[data-handle='e'],
+[data-handle='w'] {
+  cursor: ew-resize;
+}
+
+[data-handle='nw'],
+[data-handle='se'],
+[data-max-handle='nw'],
+[data-max-handle='se'] {
+  cursor: nwse-resize;
+}
+
+[data-handle='ne'],
+[data-handle='sw'],
+[data-max-handle='ne'],
+[data-max-handle='sw'] {
+  cursor: nesw-resize;
+}
+
+[data-max-handle][data-sideways] {
+  cursor: ew-resize;
+}
+
+[data-label-editor-overlay] [data-mark] {
+  fill: currentColor;
+  font-family: sans-serif;
+  pointer-events: none;
+}

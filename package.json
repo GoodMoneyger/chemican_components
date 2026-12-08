@@ -31,6 +31,11 @@
       "import": "./src/components/Label/index.ts",
       "require": "./src/components/Label/index.ts"
     },
+    "./label/editor": {
+      "types": "./src/components/Label/editor/index.ts",
+      "import": "./src/components/Label/editor/index.ts",
+      "require": "./src/components/Label/editor/index.ts"
+    },
     "./tokens": {
       "types": "./src/tokens.ts",
       "import": "./src/tokens.ts",
