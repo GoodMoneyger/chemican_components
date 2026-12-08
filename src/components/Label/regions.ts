@@ -25,7 +25,9 @@ export function fieldRegions(
       keys = placeholderKeys(element.content);
       box = layouts[element.id]?.box ?? element;
     } else if (
-      (element.type === 'image' || element.type === 'pictogram_area') &&
+      (element.type === 'image' ||
+        element.type === 'pictogram_area' ||
+        element.type === 'barcode') &&
       element.field
     ) {
       keys = [element.field];

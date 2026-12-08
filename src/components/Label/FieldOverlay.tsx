@@ -63,7 +63,7 @@ export function FieldOverlay({
             data-hovered={hoveredField === field || undefined}
             role={click ? 'button' : undefined}
             tabIndex={click ? 0 : undefined}
-            aria-label={state.label}
+            aria-label={state.label ?? field}
             aria-pressed={click ? selectedField === field : undefined}
             onClick={click}
             onKeyDown={click && ((e) => activateOnKey(e, click))}

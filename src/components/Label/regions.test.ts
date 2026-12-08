@@ -51,7 +51,7 @@ describe('fieldRegions', () => {
     expect(regions[0]?.box).toEqual({ x: 0, y: 0, w: 20, h: 8 });
   });
 
-  it('includes image and pictogram fields and skips static elements', () => {
+  it('includes image, pictogram and barcode fields and skips static elements', () => {
     const regions = fieldRegions(
       template([
         { id: 'frame', type: 'rect', x: 0, y: 0, w: 100, h: 50 },
@@ -66,11 +66,22 @@ describe('fieldRegions', () => {
           h: 20,
           field: 'pictograms',
         },
+        {
+          id: 'jan',
+          type: 'barcode',
+          x: 60,
+          y: 30,
+          w: 30,
+          h: 15,
+          symbology: 'ean13',
+          field: 'jan_code',
+        },
       ] as TemplateDocument['elements'])
     );
     expect(regions.map((r) => [r.elementId, r.field])).toEqual([
       ['logo', 'logo'],
       ['pics', 'pictograms'],
+      ['jan', 'jan_code'],
     ]);
   });
 });

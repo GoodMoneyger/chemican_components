@@ -41,19 +41,21 @@
   cursor: pointer;
 }
 
-[data-label-field]:hover,
-[data-label-field][data-hovered] {
-  outline: 2px solid #b9a5f8;
-}
-
 [data-label-field][data-status='todo'] {
+  --label-pulse: 234 88 12;
   outline: 2px solid #ea580c;
   background: rgb(234 88 12 / 8%);
 }
 
 [data-label-field][data-status='required'] {
+  --label-pulse: 229 57 53;
   outline: 2px solid #e53935;
   background: rgb(229 57 53 / 6%);
+}
+
+[data-label-field]:hover,
+[data-label-field][data-hovered] {
+  outline: 2px solid #b9a5f8;
 }
 
 [data-label-field][data-selected] {
@@ -90,12 +92,12 @@
   100% {
     box-shadow:
       0 0 0 1.5px #ffffff,
-      0 0 0 0 rgb(234 88 12 / 60%);
+      0 0 0 0 rgb(var(--label-pulse) / 60%);
   }
   50% {
     box-shadow:
       0 0 0 1.5px #ffffff,
-      0 0 0 6px rgb(234 88 12 / 0%);
+      0 0 0 6px rgb(var(--label-pulse) / 0%);
   }
 }
 
