@@ -34,6 +34,23 @@ export function canResize(element: EditableElement): boolean {
   return !element.rotation;
 }
 
+/**
+ * The max box edge text fitting never reads: a text growing down only uses the bottom edge, one growing up only
+ * the top edge. The editor keeps that edge where it is.
+ */
+export function unusedMaxEdge(element: EditableElement): 'n' | 's' | undefined {
+  if (element.type !== 'text' || !element.fit) return undefined;
+  const grow = element.fit.grow ?? 'down';
+  return grow === 'down' ? 'n' : grow === 'up' ? 's' : undefined;
+}
+
+/** Whether two versions of an element have the same box and max box. */
+export function sameLayout(a: EditableElement, b: EditableElement): boolean {
+  const layout = (e: EditableElement) =>
+    JSON.stringify([boxOf(e), e.type === 'text' ? e.fit?.maxBox : null]);
+  return layout(a) === layout(b);
+}
+
 export function boxOf(element: EditableElement): Box {
   return { x: element.x, y: element.y, w: element.w, h: element.h };
 }
@@ -53,9 +70,17 @@ export function applyEdit<T extends EditableElement>(
   const maxBox = element.type === 'text' ? element.fit?.maxBox : undefined;
 
   if (edit.target === 'maxBox') {
-    if (!maxBox || !edit.handle || element.type !== 'text' || !element.fit)
+    if (
+      !maxBox ||
+      !edit.handle ||
+      element.type !== 'text' ||
+      !element.fit ||
+      !canResize(element)
+    )
       return element;
-    const resized = resizeBox(maxBox, edit.handle, dx, dy, page);
+    const handle = edit.handle.replace(unusedMaxEdge(element) ?? '', '');
+    if (!handle) return element;
+    const resized = resizeBox(maxBox, handle as Handle, dx, dy, page);
     return {
       ...element,
       fit: { ...element.fit, maxBox: tidy(union(resized, box)) },

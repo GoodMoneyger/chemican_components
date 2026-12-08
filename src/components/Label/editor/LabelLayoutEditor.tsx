@@ -16,7 +16,9 @@ import {
   boxOf,
   canResize,
   isEditable,
+  sameLayout,
   STEP_MM,
+  unusedMaxEdge,
   withElement,
 } from './geometry';
 import type { EditableElement, Edit, Handle } from './geometry';
@@ -127,8 +129,9 @@ export function LabelLayoutEditor({
       dx: (event.clientX - drag.startX) * drag.mmPerPx,
       dy: (event.clientY - drag.startY) * drag.mmPerPx,
     };
+    const edited = applyEdit(drag.element, edit, template.page);
     setDraft(
-      withElement(template, applyEdit(drag.element, edit, template.page))
+      sameLayout(edited, drag.element) ? null : withElement(template, edited)
     );
   };
 
@@ -149,7 +152,7 @@ export function LabelLayoutEditor({
       { target: 'box', dx: direction[0] * step, dy: direction[1] * step },
       template.page
     );
-    onChange(withElement(template, moved));
+    if (!sameLayout(moved, selected)) onChange(withElement(template, moved));
   };
 
   const reportLayout = (layouts: Record<string, TextLayout>) => {
@@ -228,13 +231,18 @@ export function LabelLayoutEditor({
         })}
         {selected && (
           <g transform={rotation(selected)}>
-            {selected.type === 'text' && selected.fit && (
-              <MaxBoxGrips
-                box={selected.fit.maxBox}
-                px={px}
-                onGrab={(e, handle) => startDrag(e, selected, 'maxBox', handle)}
-              />
-            )}
+            {selected.type === 'text' &&
+              selected.fit &&
+              canResize(selected) && (
+                <MaxBoxGrips
+                  box={selected.fit.maxBox}
+                  fixedEdge={unusedMaxEdge(selected)}
+                  px={px}
+                  onGrab={(e, handle) =>
+                    startDrag(e, selected, 'maxBox', handle)
+                  }
+                />
+              )}
             {canResize(selected) &&
               HANDLES.map((handle) => (
                 <rect
@@ -261,10 +269,12 @@ const ARROWS: Record<string, [number, number]> = {
 /** The max box's edges and corners, grabbable even where they lie on the text's own box. */
 function MaxBoxGrips({
   box,
+  fixedEdge,
   px,
   onGrab,
 }: {
   box: Box;
+  fixedEdge: 'n' | 's' | undefined;
   px: number;
   onGrab: (event: ReactPointerEvent, handle: Handle) => void;
 }) {
@@ -279,19 +289,22 @@ function MaxBoxGrips({
   };
   return (
     <g>
-      {Object.entries(strips).map(([handle, strip]) => (
-        <rect
-          key={handle}
-          {...rectProps(strip)}
-          data-max-edge={handle}
-          onPointerDown={(e) => onGrab(e, handle as Handle)}
-        />
-      ))}
+      {Object.entries(strips).map(([handle, strip]) =>
+        handle === fixedEdge ? null : (
+          <rect
+            key={handle}
+            {...rectProps(strip)}
+            data-max-edge={handle}
+            onPointerDown={(e) => onGrab(e, handle as Handle)}
+          />
+        )
+      )}
       {(['nw', 'ne', 'se', 'sw'] as const).map((handle) => (
         <rect
           key={handle}
           {...handleRect(box, handle, HANDLE_PX * px)}
           data-max-handle={handle}
+          data-sideways={(fixedEdge && handle.includes(fixedEdge)) || undefined}
           onPointerDown={(e) => onGrab(e, handle)}
         />
       ))}

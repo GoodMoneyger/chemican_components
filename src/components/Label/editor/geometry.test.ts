@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { ImageElement, Page, TextElement } from '../spec-types';
 
-import { applyEdit, isEditable, resizeBox, withElement } from './geometry';
+import {
+  applyEdit,
+  isEditable,
+  resizeBox,
+  sameLayout,
+  withElement,
+} from './geometry';
 
 const page: Page = { widthMm: 100, heightMm: 50 };
 
@@ -66,7 +72,7 @@ describe('applyEdit', () => {
 
   it('resizes the max box but never smaller than the box', () => {
     const grown = applyEdit(
-      text,
+      { ...text, fit: { ...text.fit!, grow: 'both' } },
       { target: 'maxBox', handle: 'n', dx: 0, dy: -4 },
       page
     );
@@ -88,6 +94,31 @@ describe('applyEdit', () => {
     ).toBe(plain);
   });
 
+  it('keeps the max box edge that grow does not use', () => {
+    const down = applyEdit(
+      text,
+      { target: 'maxBox', handle: 'nw', dx: -2, dy: -4 },
+      page
+    );
+    expect(down.fit?.maxBox).toEqual({ x: 8, y: 10, w: 52, h: 20 });
+
+    const up = { ...text, fit: { ...text.fit!, grow: 'up' as const } };
+    expect(
+      applyEdit(up, { target: 'maxBox', handle: 's', dx: 0, dy: 5 }, page)
+    ).toBe(up);
+    expect(
+      applyEdit(up, { target: 'maxBox', handle: 'n', dx: 0, dy: -4 }, page).fit
+        ?.maxBox
+    ).toEqual({ x: 10, y: 6, w: 50, h: 24 });
+  });
+
+  it('leaves the max box of a rotated text alone', () => {
+    const rotated = { ...text, rotation: 90 };
+    expect(
+      applyEdit(rotated, { target: 'maxBox', handle: 'e', dx: 5, dy: 0 }, page)
+    ).toBe(rotated);
+  });
+
   it('only moves a rotated element', () => {
     const rotated = { ...image, x: 10, rotation: 90 };
     const edited = applyEdit(
@@ -96,6 +127,19 @@ describe('applyEdit', () => {
       page
     );
     expect(edited).toMatchObject({ x: 15, y: 10, w: 15, h: 10 });
+  });
+});
+
+describe('sameLayout', () => {
+  it('sees a move that snaps to nothing as no change', () => {
+    const jiggled = applyEdit(
+      text,
+      { target: 'box', dx: 0.03, dy: -0.02 },
+      page
+    );
+    expect(sameLayout(jiggled, text)).toBe(true);
+    const moved = applyEdit(text, { target: 'box', dx: 0.1, dy: 0 }, page);
+    expect(sameLayout(moved, text)).toBe(false);
   });
 });
 

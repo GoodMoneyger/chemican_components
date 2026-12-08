@@ -104,6 +104,10 @@
   cursor: nesw-resize;
 }
 
+[data-max-handle][data-sideways] {
+  cursor: ew-resize;
+}
+
 [data-label-editor-overlay] [data-mark] {
   fill: currentColor;
   font-family: sans-serif;
