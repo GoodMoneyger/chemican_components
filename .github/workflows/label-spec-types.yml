@@ -1,7 +1,6 @@
 name: Label spec types
 
 # The copied spec types only matter to the label code, so other PRs do not wait for the label service.
-# The weekday run on main shows when the label service's format moved on and the copy needs a refresh.
 on:
   pull_request:
     branches: [main]
@@ -9,8 +8,6 @@ on:
       - 'src/components/Label/**'
       - 'tools/copy-label-spec-types.mjs'
       - '.github/workflows/label-spec-types.yml'
-  schedule:
-    - cron: '0 0 * * 1-5' # 09:00 JST
   workflow_dispatch:
 
 jobs:
