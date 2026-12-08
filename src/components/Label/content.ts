@@ -35,16 +35,62 @@ export function valueText(
     .join(format.join ?? '\n');
 }
 
+/** One line of a text element's content, filled. `field` is true for a line that is only a field's value. */
+export interface TextLine {
+  text: string;
+  field: boolean;
+}
+
+/**
+ * Content with every placeholder replaced by its value, line by line. Missing values become empty.
+ * A statement list that is empty drops its line and the fixed line right above it (its heading),
+ * so a template like 「【廃棄】\n{{p_disposal}}」 prints nothing for an SDS without disposal statements.
+ */
+export function resolveLines(
+  content: string,
+  values: LabelValues['values'],
+  fields: Field[] = []
+): TextLine[] {
+  const fill = (line: string) =>
+    line.replace(PLACEHOLDER, (_, key: string) =>
+      valueText(
+        values[key],
+        fields.find((f) => f.key === key)
+      )
+    );
+  const lines: (TextLine & { heading: boolean })[] = [];
+  for (const line of content.split('\n')) {
+    const keys = placeholderKeys(line);
+    const onlyFields = keys.length > 0 && !line.replace(PLACEHOLDER, '').trim();
+    const text = fill(line);
+    if (
+      onlyFields &&
+      !text.trim() &&
+      keys.every((k) => isStatementList(k, fields))
+    ) {
+      if (lines[lines.length - 1]?.heading) lines.pop();
+      continue;
+    }
+    lines.push({
+      text,
+      field: onlyFields,
+      heading: keys.length === 0 && line.trim() !== '',
+    });
+  }
+  return lines.map(({ text, field }) => ({ text, field }));
+}
+
+function isStatementList(key: string, fields: Field[]): boolean {
+  return fields.find((f) => f.key === key)?.kind === 'statement_list';
+}
+
 /** Content with every placeholder replaced by its value. Missing values become empty. */
 export function resolveContent(
   content: string,
   values: LabelValues['values'],
   fields: Field[] = []
 ): string {
-  return content.replace(PLACEHOLDER, (_, key: string) =>
-    valueText(
-      values[key],
-      fields.find((f) => f.key === key)
-    )
-  );
+  return resolveLines(content, values, fields)
+    .map((l) => l.text)
+    .join('\n');
 }

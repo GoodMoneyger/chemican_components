@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+
+import { resolveLines } from './content';
+import type { Field, LabelValues, TextElement } from './spec-types';
+import { textBlocks } from './textStyle';
+
+const statements = (key: string): Field => ({
+  key,
+  label: key,
+  kind: 'statement_list',
+  source: { type: 'sds', path: 'section2.p_statements' },
+});
+const FIELDS: Field[] = [
+  statements('p_prevention'),
+  statements('p_disposal'),
+  { key: 'batch', label: 'batch', kind: 'text', source: { type: 'per_print' } },
+];
+const VALUES: LabelValues['values'] = {
+  p_prevention: {
+    statements: [{ text: '火気厳禁。' }, { text: '容器を密閉しておくこと。' }],
+    origin: 'sds',
+  },
+};
+const BLOCK = '【安全対策】\n{{p_prevention}}\n【廃棄】\n{{p_disposal}}';
+
+describe('resolveLines', () => {
+  it('marks lines that are only a field value', () => {
+    expect(resolveLines(BLOCK, VALUES, FIELDS).slice(0, 2)).toEqual([
+      { text: '【安全対策】', field: false },
+      { text: '火気厳禁。\n容器を密閉しておくこと。', field: true },
+    ]);
+  });
+
+  it('drops an empty statement list and its heading', () => {
+    const lines = resolveLines(BLOCK, VALUES, FIELDS);
+    expect(lines.map((l) => l.text)).not.toContain('【廃棄】');
+    expect(lines).toHaveLength(2);
+  });
+
+  it('keeps the line and heading of an empty field that is not a statement list', () => {
+    const lines = resolveLines('LOT No.\n{{batch}}', {}, FIELDS);
+    expect(lines.map((l) => l.text)).toEqual(['LOT No.', '']);
+  });
+});
+
+describe('textBlocks', () => {
+  const element = (style: TextElement['style']): TextElement => ({
+    id: 't',
+    type: 'text',
+    x: 0,
+    y: 0,
+    w: 50,
+    h: 50,
+    content: BLOCK,
+    style,
+  });
+
+  it('lets text flow as one when there are no columns and no indent', () => {
+    const lines = resolveLines(BLOCK, VALUES, FIELDS);
+    expect(textBlocks(element({ fontSizePt: 10 }), lines)).toBeNull();
+  });
+
+  it('indents every line of a field value, not the headings', () => {
+    const lines = resolveLines(BLOCK, VALUES, FIELDS);
+    const blocks = textBlocks(
+      element({ fontSizePt: 10, valueIndentMm: 3 }),
+      lines
+    );
+    expect(blocks?.map((b) => [b.text, b.style.paddingLeft])).toEqual([
+      ['【安全対策】', undefined],
+      ['火気厳禁。', '3mm'],
+      ['容器を密閉しておくこと。', '3mm'],
+    ]);
+  });
+});
