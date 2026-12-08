@@ -23,6 +23,10 @@
 /* Editor states over the label (V2): screen only, the print page passes no field states. */
 
 [data-label-overlay] {
+  --label-todo: var(--token-color-shape-accent-orange-strong, #f59c27);
+  --label-required: var(--token-color-shape-accent-sun-strong, #ff5454);
+  --label-selected: var(--token-color-shape-accent-purple-strong, #a565f8);
+  --label-hover: var(--token-color-shape-accent-purple-soft, #cda6ff);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -47,23 +51,23 @@
 }
 
 [data-label-field][data-status='todo'] {
-  outline: 2px solid #ea580c;
-  background: rgb(234 88 12 / 8%);
+  outline: 2px solid var(--label-todo);
+  background: color-mix(in srgb, var(--label-todo) 8%, transparent);
 }
 
 [data-label-field][data-status='required'] {
-  outline: 2px solid #e53935;
-  background: rgb(229 57 53 / 6%);
+  outline: 2px solid var(--label-required);
+  background: color-mix(in srgb, var(--label-required) 6%, transparent);
 }
 
 [data-label-field]:hover,
 [data-label-field][data-hovered] {
-  outline: 2px solid #b9a5f8;
+  outline: 2px solid var(--label-hover);
 }
 
 [data-label-field][data-selected] {
-  outline: 2px solid #8a5cf6;
-  background: rgb(138 92 246 / 6%);
+  outline: 2px solid var(--label-selected);
+  background: color-mix(in srgb, var(--label-selected) 6%, transparent);
 }
 
 [data-label-field]:focus-visible {
@@ -106,11 +110,11 @@
 }
 
 [data-label-marker][data-status='todo'] {
-  --label-pulse: 234 88 12;
+  --label-pulse: var(--label-todo);
 }
 
 [data-label-marker][data-status='required'] {
-  --label-pulse: 229 57 53;
+  --label-pulse: var(--label-required);
 }
 
 [data-label-marker][data-status='todo'],
@@ -123,12 +127,12 @@
   100% {
     box-shadow:
       0 0 0 1.5px #ffffff,
-      0 0 0 0 rgb(var(--label-pulse) / 60%);
+      0 0 0 0 color-mix(in srgb, var(--label-pulse) 60%, transparent);
   }
   50% {
     box-shadow:
       0 0 0 1.5px #ffffff,
-      0 0 0 6px rgb(var(--label-pulse) / 0%);
+      0 0 0 6px transparent;
   }
 }
 
