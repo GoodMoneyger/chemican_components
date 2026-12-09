@@ -36,8 +36,10 @@ export interface ElementMark {
   dashed?: boolean;
 }
 
-export interface LabelLayoutEditorProps
-  extends Omit<LabelRendererProps, 'template' | 'values' | 'className'> {
+export interface LabelLayoutEditorProps extends Omit<
+  LabelRendererProps,
+  'template' | 'values' | 'className'
+> {
   template: TemplateDocument;
   /** Field values to draw; without them only the template's own text and images show. */
   values?: LabelRendererProps['values'];
@@ -109,7 +111,7 @@ export function LabelLayoutEditor({
     event.stopPropagation();
     select(element.id);
     svgRef.current?.setPointerCapture(event.pointerId);
-    svgRef.current?.focus();
+    svgRef.current?.focus({ preventScroll: true });
     const rect = svgRef.current?.getBoundingClientRect();
     setDrag({
       element,
