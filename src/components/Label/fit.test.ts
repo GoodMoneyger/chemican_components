@@ -53,6 +53,15 @@ describe('fitText', () => {
     expect(layout.box.h).toBeCloseTo(2 * 20 * MM_PER_PT * 1.2);
   });
 
+  it('gets wider before it grows down, so a slightly longer value does not break', () => {
+    const el = text({
+      fit: { maxBox: { x: 10, y: 10, w: 100, h: 30 }, minFontSizePt: 8 },
+    });
+    const layout = fitText(el, monospace(9));
+    expect(layout.box).toEqual({ x: 10, y: 10, w: 100, h: 10 });
+    expect(layout.fontSizePt).toBe(20);
+  });
+
   it('grows up from the bottom edge', () => {
     const el = text({
       fit: {

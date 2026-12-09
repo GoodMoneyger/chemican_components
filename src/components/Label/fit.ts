@@ -17,8 +17,9 @@ const STEP_PT = 0.25;
 /**
  * Where a text element goes and at what size, for the text it holds.
  *
- * Without `fit` the text stays in its box at its size. With `fit` it first grows within the max box
- * (height in the grow direction, then the max box's width) and then shrinks, down to the minimum font size.
+ * Without `fit` the text stays in its box at its size. With `fit` it first gets wider within the max box at
+ * its box's height, so a value a bit longer than the sample does not break, then grows in the grow direction
+ * (at its box's width, then the max box's width) and then shrinks, down to the minimum font size.
  * Text that still does not fit is placed in the full max box at the minimum size, with `fits: false`.
  */
 export function fitText(element: TextElement, measure: Measure): TextLayout {
@@ -37,19 +38,21 @@ export function fitText(element: TextElement, measure: Measure): TextLayout {
   const max = fit.maxBox;
   const room = roomFor(box, max, fit.grow ?? 'down');
   const widths = max.w > box.w ? [box.w, max.w] : [box.w];
-  const tryAt = (w: number, s: number) => {
+  const tryAt = (w: number, s: number, height = room) => {
     const m = measure(w, s);
-    return !m.tooWide && m.heightMm <= room + 0.01 ? m.heightMm : null;
+    return !m.tooWide && m.heightMm <= height + 0.01 ? m.heightMm : null;
   };
 
-  for (const w of widths) {
-    const h = tryAt(w, size);
-    if (h !== null)
-      return {
-        box: place(box, max, w, h, element),
-        fontSizePt: size,
-        fits: true,
-      };
+  for (const height of [box.h, room]) {
+    for (const w of widths) {
+      const h = tryAt(w, size, height);
+      if (h !== null)
+        return {
+          box: place(box, max, w, h, element),
+          fontSizePt: size,
+          fits: true,
+        };
+    }
   }
 
   const w = Math.max(box.w, max.w);
