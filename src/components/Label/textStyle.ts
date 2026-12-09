@@ -22,16 +22,18 @@ export function textBlocks(
   const columns = (element.columns ?? 1) > 1;
   const indent = element.style.valueIndentMm ?? 0;
   if (!columns && !indent) return null;
-  return lines.flatMap((line) =>
-    line.text.split('\n').map((text) => ({
-      // an empty block would have no height; a line break in the text has one
-      text: text || '\u200b',
-      style: {
-        breakInside: columns ? 'avoid' : undefined,
-        paddingLeft: indent && line.field ? `${indent}mm` : undefined,
-      },
-    }))
-  );
+  return lines
+    .filter((line) => !line.field || line.text)
+    .flatMap((line) =>
+      line.text.split('\n').map((text) => ({
+        // an empty block would have no height; a line break in the text has one
+        text: text || '\u200b',
+        style: {
+          breakInside: columns ? 'avoid' : undefined,
+          paddingLeft: indent && line.field ? `${indent}mm` : undefined,
+        },
+      }))
+    );
 }
 
 /** The text of the lines as one string, for text that flows freely. */

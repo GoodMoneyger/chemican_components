@@ -41,6 +41,11 @@ describe('resolveLines', () => {
     const lines = resolveLines('LOT No.\n{{batch}}', {}, FIELDS);
     expect(lines.map((l) => l.text)).toEqual(['LOT No.', '']);
   });
+
+  it('keeps a fixed line above an empty statement list that is not a heading', () => {
+    const lines = resolveLines('火気厳禁\n{{p_disposal}}', {}, FIELDS);
+    expect(lines.map((l) => l.text)).toEqual(['火気厳禁']);
+  });
 });
 
 describe('textBlocks', () => {
@@ -71,5 +76,14 @@ describe('textBlocks', () => {
       ['火気厳禁。', '3mm'],
       ['容器を密閉しておくこと。', '3mm'],
     ]);
+  });
+
+  it('draws no block for an empty field value, but keeps blank fixed lines', () => {
+    const lines = resolveLines('LOT No.\n{{batch}}\n\nend', {}, FIELDS);
+    const blocks = textBlocks(
+      element({ fontSizePt: 10, valueIndentMm: 3 }),
+      lines
+    );
+    expect(blocks?.map((b) => b.text)).toEqual(['LOT No.', '\u200b', 'end']);
   });
 });

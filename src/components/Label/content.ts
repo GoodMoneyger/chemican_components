@@ -1,5 +1,8 @@
 import type { Field, FieldValue, LabelValues, SdsFormat } from './spec-types';
 
+/** A fixed line that is only a bracketed title, like 【廃棄】. */
+const HEADING = /^\s*[【［[〔].*[】］\]〕]\s*$/;
+
 const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g;
 
 /** Field keys used in a text element's content, in order. */
@@ -43,7 +46,7 @@ export interface TextLine {
 
 /**
  * Content with every placeholder replaced by its value, line by line. Missing values become empty.
- * A statement list that is empty drops its line and the fixed line right above it (its heading),
+ * A statement list that is empty drops its line and the bracketed heading right above it, if there is one,
  * so a template like 「【廃棄】\n{{p_disposal}}」 prints nothing for an SDS without disposal statements.
  */
 export function resolveLines(
@@ -74,7 +77,7 @@ export function resolveLines(
     lines.push({
       text,
       field: onlyFields,
-      heading: keys.length === 0 && line.trim() !== '',
+      heading: keys.length === 0 && HEADING.test(line),
     });
   }
   return lines.map(({ text, field }) => ({ text, field }));

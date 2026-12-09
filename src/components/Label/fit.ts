@@ -18,7 +18,7 @@ const STEP_PT = 0.25;
  * Where a text element goes and at what size, for the text it holds.
  *
  * Without `fit` the text stays in its box at its size. With `fit` it first gets wider within the max box at
- * its box's height, so a value a bit longer than the sample does not break, then grows in the grow direction
+ * its box's height, keeping its aligned edge or centre in place, so a value a bit longer than the sample does not break, then grows in the grow direction
  * (at its box's width, then the max box's width) and then shrinks, down to the minimum font size.
  * Text that still does not fit is placed in the full max box at the minimum size, with `fits: false`.
  */
@@ -37,30 +37,36 @@ export function fitText(element: TextElement, measure: Measure): TextLayout {
 
   const max = fit.maxBox;
   const room = roomFor(box, max, fit.grow ?? 'down');
-  const widths = max.w > box.w ? [box.w, max.w] : [box.w];
+  const own: Span = { x: box.x, w: box.w };
+  const full: Span = { x: max.x, w: Math.max(box.w, max.w) };
   const tryAt = (w: number, s: number, height = room) => {
     const m = measure(w, s);
     return !m.tooWide && m.heightMm <= height + 0.01 ? m.heightMm : null;
   };
 
-  for (const height of [box.h, room]) {
-    for (const w of widths) {
-      const h = tryAt(w, size, height);
+  const attempts: [number, Span[]][] = [
+    [box.h, [own, widen(box, max, element.style.textAlign)]],
+    [room, [own, full]],
+  ];
+  for (const [height, spans] of attempts) {
+    for (const span of spans) {
+      if (span.w < box.w) continue;
+      const h = tryAt(span.w, size, height);
       if (h !== null)
         return {
-          box: place(box, max, w, h, element),
+          box: place(box, max, span, h, element),
           fontSizePt: size,
           fits: true,
         };
     }
   }
 
-  const w = Math.max(box.w, max.w);
+  const w = full.w;
   let lo = fit.minFontSizePt;
   let hi = size;
   if (tryAt(w, lo) === null) {
     return {
-      box: place(box, max, w, room, element),
+      box: place(box, max, full, room, element),
       fontSizePt: lo,
       fits: false,
     };
@@ -72,10 +78,31 @@ export function fitText(element: TextElement, measure: Measure): TextLayout {
   }
   const s = Math.max(fit.minFontSizePt, Math.floor(lo / STEP_PT) * STEP_PT);
   return {
-    box: place(box, max, w, tryAt(w, s) ?? room, element),
+    box: place(box, max, full, tryAt(w, s) ?? room, element),
     fontSizePt: s,
     fits: true,
   };
+}
+
+interface Span {
+  x: number;
+  w: number;
+}
+
+/** The widest span within the max box that keeps the text's aligned edge (or centre) where it is. */
+function widen(
+  box: Box,
+  max: Box,
+  align: TextElement['style']['textAlign']
+): Span {
+  const right = box.x + box.w;
+  if (align === 'right') return { x: max.x, w: right - max.x };
+  if (align === 'center') {
+    const centre = box.x + box.w / 2;
+    const half = Math.min(centre - max.x, max.x + max.w - centre);
+    return { x: centre - half, w: 2 * half };
+  }
+  return { x: box.x, w: max.x + max.w - box.x };
 }
 
 function roomFor(box: Box, max: Box, grow: 'down' | 'up' | 'both'): number {
@@ -87,7 +114,7 @@ function roomFor(box: Box, max: Box, grow: 'down' | 'up' | 'both'): number {
 function place(
   box: Box,
   max: Box,
-  w: number,
+  span: Span,
   needed: number,
   element: TextElement
 ): Box {
@@ -97,8 +124,7 @@ function place(
   if (grow === 'up') y = box.y + box.h - h;
   if (grow === 'both')
     y = clamp(box.y + box.h / 2 - h / 2, max.y, max.y + max.h - h);
-  const x = w === box.w ? box.x : max.x;
-  return { x, y, w, h };
+  return { x: span.x, y, w: span.w, h };
 }
 
 function clamp(v: number, lo: number, hi: number): number {

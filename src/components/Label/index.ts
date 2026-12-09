@@ -9,6 +9,8 @@ export {
   valueText,
 } from './content';
 export type { TextLine } from './content';
+export { textBlocks } from './textStyle';
+export type { TextBlock } from './textStyle';
 export { layoutPictograms } from './pictogramLayout';
 export { GHS_PICTOGRAMS } from './pictograms';
 export type { GhsPictogram } from './pictograms';
