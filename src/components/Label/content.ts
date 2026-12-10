@@ -46,7 +46,8 @@ export interface TextLine {
 
 /**
  * Content with every placeholder replaced by its value, line by line. Missing values become empty.
- * A statement list that is empty drops its line and the bracketed heading right above it, if there is one,
+ * A statement list that is empty drops its line. A bracketed heading drops too when nothing is left below it
+ * (up to the next heading),
  * so a template like 「【廃棄】\n{{p_disposal}}」 prints nothing for an SDS without disposal statements.
  */
 export function resolveLines(
@@ -61,26 +62,34 @@ export function resolveLines(
         fields.find((f) => f.key === key)
       )
     );
-  const lines: (TextLine & { heading: boolean })[] = [];
-  for (const line of content.split('\n')) {
+  const rows = content.split('\n').map((line) => {
     const keys = placeholderKeys(line);
     const onlyFields = keys.length > 0 && !line.replace(PLACEHOLDER, '').trim();
     const text = fill(line);
-    if (
-      onlyFields &&
-      !text.trim() &&
-      keys.every((k) => isStatementList(k, fields))
-    ) {
-      if (lines[lines.length - 1]?.heading) lines.pop();
-      continue;
-    }
-    lines.push({
+    return {
       text,
       field: onlyFields,
       heading: keys.length === 0 && HEADING.test(line),
-    });
-  }
-  return lines.map(({ text, field }) => ({ text, field }));
+      dropped:
+        onlyFields &&
+        !text.trim() &&
+        keys.every((k) => isStatementList(k, fields)),
+    };
+  });
+  // A heading goes when its part had an empty statement list and nothing else is left in it.
+  rows.forEach((row, i) => {
+    if (!row.heading) return;
+    const next = rows.findIndex((r, j) => j > i && r.heading);
+    const part = rows.slice(i + 1, next < 0 ? undefined : next);
+    if (
+      part.some((r) => r.dropped) &&
+      !part.some((r) => !r.dropped && r.text.trim())
+    )
+      row.dropped = true;
+  });
+  return rows
+    .filter((r) => !r.dropped)
+    .map(({ text, field }) => ({ text, field }));
 }
 
 function isStatementList(key: string, fields: Field[]): boolean {

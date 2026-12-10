@@ -42,6 +42,20 @@ describe('resolveLines', () => {
     expect(lines.map((l) => l.text)).toEqual(['LOT No.', '']);
   });
 
+  it('keeps a heading over several lists while one of them has statements', () => {
+    const content = '【安全対策】\n{{p_disposal}}\n{{p_prevention}}';
+    const lines = resolveLines(content, VALUES, FIELDS);
+    expect(lines.map((l) => l.text)).toEqual([
+      '【安全対策】',
+      '火気厳禁。\n容器を密閉しておくこと。',
+    ]);
+  });
+
+  it('drops a heading when every list below it is empty', () => {
+    const content = '【安全対策】\n{{p_disposal}}\n{{p_prevention}}';
+    expect(resolveLines(content, {}, FIELDS)).toEqual([]);
+  });
+
   it('keeps a fixed line above an empty statement list that is not a heading', () => {
     const lines = resolveLines('火気厳禁\n{{p_disposal}}', {}, FIELDS);
     expect(lines.map((l) => l.text)).toEqual(['火気厳禁']);
@@ -85,5 +99,13 @@ describe('textBlocks', () => {
       lines
     );
     expect(blocks?.map((b) => b.text)).toEqual(['LOT No.', '\u200b', 'end']);
+  });
+
+  it('gives a blank line in columns one line of height, like text that flows', () => {
+    const blocks = textBlocks(
+      { ...element({ fontSizePt: 10 }), columns: 2 },
+      resolveLines('a\n\nb', {}, FIELDS)
+    );
+    expect(blocks?.map((b) => b.text)).toEqual(['a', '\u200b', 'b']);
   });
 });

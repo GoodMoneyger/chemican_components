@@ -62,6 +62,19 @@ describe('fitText', () => {
     expect(layout.fontSizePt).toBe(20);
   });
 
+  it('measures each width and size once', () => {
+    const el = text({
+      fit: { maxBox: { x: 10, y: 10, w: 50, h: 30 }, minFontSizePt: 8 },
+    });
+    const seen: string[] = [];
+    const counting: Measure = (w, s) => {
+      seen.push(`${w}/${s}`);
+      return monospace(12)(w, s);
+    };
+    fitText(el, counting);
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+
   it('grows up from the bottom edge', () => {
     const el = text({
       fit: {

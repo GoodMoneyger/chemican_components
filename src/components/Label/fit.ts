@@ -39,8 +39,11 @@ export function fitText(element: TextElement, measure: Measure): TextLayout {
   const room = roomFor(box, max, fit.grow ?? 'down');
   const own: Span = { x: box.x, w: box.w };
   const full: Span = { x: max.x, w: Math.max(box.w, max.w) };
+  const measured = new Map<string, ReturnType<Measure>>();
   const tryAt = (w: number, s: number, height = room) => {
-    const m = measure(w, s);
+    const key = `${w}/${s}`;
+    const m = measured.get(key) ?? measure(w, s);
+    measured.set(key, m);
     return !m.tooWide && m.heightMm <= height + 0.01 ? m.heightMm : null;
   };
 
