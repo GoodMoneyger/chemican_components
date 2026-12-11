@@ -60,6 +60,8 @@ export function textCss(
 ): CSSProperties {
   const s = element.style;
   const columns = element.columns ?? 1;
+  // A single-line text never breaks; when it is too wide the fit shrinks it instead.
+  const singleLine = !!element.fit?.singleLine;
   return {
     fontFamily: "'LabelNotoSansJP', sans-serif",
     fontSize: `${fontSizePt}pt`,
@@ -69,9 +71,9 @@ export function textCss(
     lineHeight: s.lineHeight ?? 1.2,
     letterSpacing: `${s.letterSpacingEm ?? 0}em`,
     textAlign: s.textAlign ?? 'left',
-    whiteSpace: 'pre-wrap',
+    whiteSpace: singleLine ? 'pre' : 'pre-wrap',
     lineBreak: 'strict',
-    overflowWrap: 'anywhere',
+    overflowWrap: singleLine ? 'normal' : 'anywhere',
     columnCount: columns > 1 ? columns : undefined,
     columnGap: columns > 1 ? `${element.columnGapMm ?? 4}mm` : undefined,
     columnFill: columns > 1 ? 'balance' : undefined,
