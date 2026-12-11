@@ -4,6 +4,7 @@ import { resolveContent } from './content';
 import { fitText } from './fit';
 import type { Measure } from './fit';
 import { layoutPictograms } from './pictogramLayout';
+import { textCss } from './textStyle';
 import type { PictogramAreaElement, TextElement } from './spec-types';
 
 const MM_PER_PT = 25.4 / 72;
@@ -142,6 +143,37 @@ describe('fitText', () => {
     expect(fitText(el, monospace(40))).toMatchObject({
       fontSizePt: 16,
       fits: false,
+    });
+  });
+
+  it('shrinks a single-line text on one line instead of growing down', () => {
+    // As the browser measures it with white-space: pre, the text never breaks and is too wide instead.
+    const oneLine =
+      (chars: number): Measure =>
+      (widthMm, sizePt) => {
+        const em = sizePt * MM_PER_PT;
+        return { heightMm: em * 1.2, tooWide: chars * em > widthMm };
+      };
+    const el = text({
+      fit: {
+        maxBox: { x: 10, y: 10, w: 50, h: 40 },
+        minFontSizePt: 8,
+        singleLine: true,
+      },
+    });
+    const layout = fitText(el, oneLine(10));
+    expect(layout.fits).toBe(true);
+    expect(10 * layout.fontSizePt * MM_PER_PT).toBeLessThanOrEqual(50);
+    expect(layout.box.h).toBe(10);
+  });
+
+  it('draws a single-line text without breaking it', () => {
+    const fit = { maxBox: { x: 0, y: 0, w: 1, h: 1 }, minFontSizePt: 1 };
+    expect(
+      textCss(text({ fit: { ...fit, singleLine: true } }), 10)
+    ).toMatchObject({ whiteSpace: 'pre' });
+    expect(textCss(text({ fit }), 10)).toMatchObject({
+      whiteSpace: 'pre-wrap',
     });
   });
 });
