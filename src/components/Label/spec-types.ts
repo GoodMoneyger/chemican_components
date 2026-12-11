@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@8c5ed7878b9dc577a760560d94f03f169837fd61 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@8a2b60a709db058f7436969e980976ea1dfe7f30 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -696,6 +696,10 @@ export interface TextStyle {
    */
   lineHeight?: number;
   textAlign?: "left" | "center" | "right" | "justify";
+  /**
+   * Indent of lines filled from a field, e.g. statements under fixed headings.
+   */
+  valueIndentMm?: number;
   verticalAlign?: "top" | "middle" | "bottom";
 }
 /**

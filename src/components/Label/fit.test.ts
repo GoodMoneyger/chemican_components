@@ -53,6 +53,28 @@ describe('fitText', () => {
     expect(layout.box.h).toBeCloseTo(2 * 20 * MM_PER_PT * 1.2);
   });
 
+  it('gets wider before it grows down, so a slightly longer value does not break', () => {
+    const el = text({
+      fit: { maxBox: { x: 10, y: 10, w: 100, h: 30 }, minFontSizePt: 8 },
+    });
+    const layout = fitText(el, monospace(9));
+    expect(layout.box).toEqual({ x: 10, y: 10, w: 100, h: 10 });
+    expect(layout.fontSizePt).toBe(20);
+  });
+
+  it('measures each width and size once', () => {
+    const el = text({
+      fit: { maxBox: { x: 10, y: 10, w: 50, h: 30 }, minFontSizePt: 8 },
+    });
+    const seen: string[] = [];
+    const counting: Measure = (w, s) => {
+      seen.push(`${w}/${s}`);
+      return monospace(12)(w, s);
+    };
+    fitText(el, counting);
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+
   it('grows up from the bottom edge', () => {
     const el = text({
       fit: {
@@ -65,15 +87,41 @@ describe('fitText', () => {
     expect(layout.box.y + layout.box.h).toBeCloseTo(20);
   });
 
-  it('uses the max box width when the height cannot grow', () => {
+  it('widens to the right of left-aligned text when the height cannot grow', () => {
     const el = text({
       fit: { maxBox: { x: 0, y: 10, w: 100, h: 10 }, minFontSizePt: 8 },
     });
     const layout = fitText(el, monospace(12));
     expect(layout).toMatchObject({
-      box: { x: 0, w: 100 },
+      box: { x: 10, w: 90 },
       fontSizePt: 20,
       fits: true,
+    });
+  });
+
+  it('keeps the centre of centred text when it widens', () => {
+    const el = text({
+      style: { fontSizePt: 20, textAlign: 'center' },
+      fit: { maxBox: { x: 0, y: 10, w: 100, h: 30 }, minFontSizePt: 8 },
+    });
+    expect(fitText(el, monospace(9)).box).toEqual({
+      x: 0,
+      y: 10,
+      w: 70,
+      h: 10,
+    });
+  });
+
+  it('keeps the right edge of right-aligned text when it widens', () => {
+    const el = text({
+      style: { fontSizePt: 20, textAlign: 'right' },
+      fit: { maxBox: { x: 0, y: 10, w: 100, h: 30 }, minFontSizePt: 8 },
+    });
+    expect(fitText(el, monospace(8)).box).toEqual({
+      x: 0,
+      y: 10,
+      w: 60,
+      h: 10,
     });
   });
 

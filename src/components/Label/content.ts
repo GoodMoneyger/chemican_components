@@ -1,5 +1,8 @@
 import type { Field, FieldValue, LabelValues, SdsFormat } from './spec-types';
 
+/** A fixed line that is only a bracketed title, like 【廃棄】. */
+const HEADING = /^\s*[【［[〔].*[】］\]〕]\s*$/;
+
 const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g;
 
 /** Field keys used in a text element's content, in order. */
@@ -35,16 +38,71 @@ export function valueText(
     .join(format.join ?? '\n');
 }
 
+/** One line of a text element's content, filled. `field` is true for a line that is only a field's value. */
+export interface TextLine {
+  text: string;
+  field: boolean;
+}
+
+/**
+ * Content with every placeholder replaced by its value, line by line. Missing values become empty.
+ * A statement list that is empty drops its line. A bracketed heading drops too when nothing is left below it
+ * (up to the next heading),
+ * so a template like 「【廃棄】\n{{p_disposal}}」 prints nothing for an SDS without disposal statements.
+ */
+export function resolveLines(
+  content: string,
+  values: LabelValues['values'],
+  fields: Field[] = []
+): TextLine[] {
+  const fill = (line: string) =>
+    line.replace(PLACEHOLDER, (_, key: string) =>
+      valueText(
+        values[key],
+        fields.find((f) => f.key === key)
+      )
+    );
+  const rows = content.split('\n').map((line) => {
+    const keys = placeholderKeys(line);
+    const onlyFields = keys.length > 0 && !line.replace(PLACEHOLDER, '').trim();
+    const text = fill(line);
+    return {
+      text,
+      field: onlyFields,
+      heading: keys.length === 0 && HEADING.test(line),
+      dropped:
+        onlyFields &&
+        !text.trim() &&
+        keys.every((k) => isStatementList(k, fields)),
+    };
+  });
+  // A heading goes when its part had an empty statement list and nothing else is left in it.
+  rows.forEach((row, i) => {
+    if (!row.heading) return;
+    const next = rows.findIndex((r, j) => j > i && r.heading);
+    const part = rows.slice(i + 1, next < 0 ? undefined : next);
+    if (
+      part.some((r) => r.dropped) &&
+      !part.some((r) => !r.dropped && r.text.trim())
+    )
+      row.dropped = true;
+  });
+  return rows
+    .filter((r) => !r.dropped)
+    .map(({ text, field }) => ({ text, field }));
+}
+
+function isStatementList(key: string, fields: Field[]): boolean {
+  return fields.find((f) => f.key === key)?.kind === 'statement_list';
+}
+
 /** Content with every placeholder replaced by its value. Missing values become empty. */
 export function resolveContent(
   content: string,
   values: LabelValues['values'],
   fields: Field[] = []
 ): string {
-  return content.replace(PLACEHOLDER, (_, key: string) =>
-    valueText(
-      values[key],
-      fields.find((f) => f.key === key)
-    )
-  );
+  return resolveLines(content, values, fields)
+    .map((l) => l.text)
+    .join('\n');
 }

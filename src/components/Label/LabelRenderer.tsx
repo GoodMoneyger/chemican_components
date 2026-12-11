@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { resolveContent } from './content';
+import { type TextLine, resolveLines } from './content';
 import { FieldOverlay } from './FieldOverlay';
 import type { LabelFieldState } from './FieldOverlay';
 import { fitText } from './fit';
@@ -19,7 +19,7 @@ import type {
   TemplateDocument,
   TextElement,
 } from './spec-types';
-import { KEEP_LINE_WHOLE, textCss, textWidth, wholeLines } from './textStyle';
+import { joinLines, textBlocks, textCss, textWidth } from './textStyle';
 import './label.css';
 
 type Element = TemplateDocument['elements'][number];
@@ -135,7 +135,7 @@ function useTextLayouts(
         .filter((e): e is TextElement => e.type === 'text')
         .map((e) => ({
           element: e,
-          text: resolveContent(e.content, values, template.fields),
+          lines: resolveLines(e.content, values, template.fields),
         })),
     [template, values]
   );
@@ -144,8 +144,8 @@ function useTextLayouts(
 
   useLayoutEffect(() => {
     const next: Record<string, TextLayout> = {};
-    for (const { element, text } of texts)
-      next[element.id] = fitText(element, domMeasure(element, text));
+    for (const { element, lines } of texts)
+      next[element.id] = fitText(element, domMeasure(element, lines));
     setLayouts(next);
     onLayout?.(next);
     // onLayout is a callback for the caller; a new function each render must not lay out again.
@@ -175,7 +175,7 @@ function ElementView({
       return (
         <TextView
           element={element}
-          text={resolveContent(element.content, values, template.fields)}
+          lines={resolveLines(element.content, values, template.fields)}
           layout={layout}
         />
       );
@@ -257,11 +257,11 @@ function ElementView({
 
 function TextView({
   element,
-  text,
+  lines,
   layout,
 }: {
   element: TextElement;
-  text: string;
+  lines: TextLine[];
   layout?: TextLayout | undefined;
 }) {
   const box = layout?.box ?? element;
@@ -287,11 +287,11 @@ function TextView({
           width: textWidth(element, '100%'),
         }}
       >
-        {wholeLines(element, text)?.map((line, i) => (
-          <div key={i} style={KEEP_LINE_WHOLE}>
-            {line}
+        {textBlocks(element, lines)?.map((block, i) => (
+          <div key={i} style={block.style}>
+            {block.text}
           </div>
-        )) ?? text}
+        )) ?? joinLines(lines)}
       </div>
     </div>
   );
