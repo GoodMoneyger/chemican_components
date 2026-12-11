@@ -354,7 +354,7 @@ export interface FieldValue {
      */
     sourceText?: string | null;
     statements?: Statement[] | null;
-    status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit" | "not_set";
+    status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit" | "not_set" | "stand_in" | "unchecked";
     text?: string | null;
 }
 /**
@@ -895,6 +895,13 @@ export interface Preview {
  * via the `definition` "PreviewRequest".
  */
 export interface PreviewRequest {
+    /**
+     * stand_in fills AI fields by rule (chosen inputs, or the chosen sections' markdown, cut to the field's max_chars) so a template can be checked for overflow without AI.
+     */
+    aiMode?: "agent" | "stand_in";
+    /**
+     * Task token for the AI agent; not needed for stand_in.
+     */
     aiToken?: string | null;
     /**
      * The customer whose values are used, if any.
