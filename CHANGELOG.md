@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.21.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.20.0...v1.21.0) (2026-12-11)
+
+### Features
+
+* **label:** Indent field lines and drop empty statement parts with their heading ([3491ea2](https://github.com/GoodMoneyger/chemican_components/commit/3491ea2c3a891ceb55f1ee0ae70b23dc4082515f))
+
+### Bug Fixes
+
+* **label:** Keep a heading while any list below it has statements ([0071cd2](https://github.com/GoodMoneyger/chemican_components/commit/0071cd2b5df16cdd6da4be7066b1f91b8f549c0b))
+* **label:** Keep fixed text, alignment and empty values safe when fitting ([3a9202a](https://github.com/GoodMoneyger/chemican_components/commit/3a9202ab21db46a192a23cb364f59493cf6c4a66))
+* **label:** Keep the page still when a box is selected in the layout editor ([c25cf6e](https://github.com/GoodMoneyger/chemican_components/commit/c25cf6e0eda91957e023521bbd9af65b6e47f25f))
+* **label:** Widen text within its max box before it grows down ([bceaa61](https://github.com/GoodMoneyger/chemican_components/commit/bceaa61808a4c6c82ae6082ffd5b1bfc1224c99d))
+
+### Chores
+
+* **label:** Copy the spec types after stand-in previews ([e9269ad](https://github.com/GoodMoneyger/chemican_components/commit/e9269ad9b25fdcfc935dfe6f366d7dc6bd196b2e))
+
 ## [1.20.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.19.1...v1.20.0) (2026-12-08)
 
 ### Features
