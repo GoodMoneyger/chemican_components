@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveLines } from './content';
+import { canRunOn, resolveLines } from './content';
 import type { Field, LabelValues, TextElement } from './spec-types';
 import { textBlocks } from './textStyle';
 
@@ -59,6 +59,51 @@ describe('resolveLines', () => {
   it('keeps a fixed line above an empty statement list that is not a heading', () => {
     const lines = resolveLines('火気厳禁\n{{p_disposal}}', {}, FIELDS);
     expect(lines.map((l) => l.text)).toEqual(['火気厳禁']);
+  });
+});
+
+describe('running lists on', () => {
+  const tightField: Field = {
+    ...statements('p_prevention'),
+    source: {
+      type: 'sds',
+      path: 'section2.p_statements',
+      format: { joinWhenTight: '。' },
+    },
+  };
+
+  it('joins a list one per line, or with joinWhenTight when tight', () => {
+    const text = (tight: boolean) =>
+      resolveLines('{{p_prevention}}', VALUES, [tightField], tight)[0]?.text;
+    expect(text(false)).toBe('火気厳禁。\n容器を密閉しておくこと。');
+    expect(text(true)).toBe('火気厳禁。容器を密閉しておくこと。');
+  });
+
+  it('keeps the space of a join after an item that ends with its mark', () => {
+    const field: Field = {
+      ...tightField,
+      source: {
+        ...tightField.source,
+        format: { joinWhenTight: '. ' },
+      } as Field['source'],
+    };
+    const values: LabelValues['values'] = {
+      p_prevention: {
+        statements: [
+          { text: 'Keep cool.' },
+          { text: 'Wear gloves' },
+          { text: 'Rinse' },
+        ],
+      },
+    };
+    expect(
+      resolveLines('{{p_prevention}}', values, [field], true)[0]?.text
+    ).toBe('Keep cool. Wear gloves. Rinse');
+  });
+
+  it('knows which content can run on', () => {
+    expect(canRunOn('注意\n{{p_prevention}}', [tightField])).toBe(true);
+    expect(canRunOn('{{p_prevention}}', FIELDS)).toBe(false);
   });
 });
 

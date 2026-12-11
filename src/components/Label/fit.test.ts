@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { resolveContent } from './content';
-import { fitText } from './fit';
+import { fitText, fitTextOrRunOn } from './fit';
 import type { Measure } from './fit';
 import { layoutPictograms } from './pictogramLayout';
 import { textCss } from './textStyle';
@@ -165,6 +165,26 @@ describe('fitText', () => {
     expect(layout.fits).toBe(true);
     expect(10 * layout.fontSizePt * MM_PER_PT).toBeLessThanOrEqual(50);
     expect(layout.box.h).toBe(10);
+  });
+
+  it('runs a list on when that fits at a larger size', () => {
+    const el = text({
+      fit: { maxBox: { x: 10, y: 10, w: 50, h: 10 }, minFontSizePt: 4 },
+    });
+    // One per line takes many short lines; run on, the same text fills fewer.
+    const lines =
+      (count: number): Measure =>
+      (widthMm, sizePt) => {
+        const em = sizePt * MM_PER_PT;
+        return { heightMm: count * em * 1.2, tooWide: 3 * em > widthMm };
+      };
+    const layout = fitTextOrRunOn(el, (tight) => lines(tight ? 1 : 4), true);
+    expect(layout.tight).toBe(true);
+    expect(layout.fontSizePt).toBeGreaterThan(fitText(el, lines(4)).fontSizePt);
+    expect(fitTextOrRunOn(el, () => lines(1), true).tight).toBeUndefined();
+    expect(fitTextOrRunOn(el, (t) => lines(t ? 1 : 4), false).tight).toBe(
+      undefined
+    );
   });
 
   it('draws a single-line text without breaking it', () => {

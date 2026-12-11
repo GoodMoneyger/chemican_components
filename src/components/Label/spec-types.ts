@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@d8ab7c605c8f19f20feca14c6f176b91bb3a318a (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@ed81a61d830179e32e5e84786cd5befdeb55c322 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -264,6 +264,10 @@ export interface SdsFormat {
    * Joins list values, e.g. 「、」 or a line break.
    */
   join?: string | null;
+  /**
+   * Joins list values instead of join when the list fits better that way, e.g. 「。」.
+   */
+  joinWhenTight?: string | null;
   /**
    * Keeps only the first N list items.
    */
