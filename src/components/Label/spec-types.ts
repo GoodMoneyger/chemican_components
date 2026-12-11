@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@636638c2e8382198351f9a371177dbafdefcb9bd (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@8a2b60a709db058f7436969e980976ea1dfe7f30 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -358,7 +358,16 @@ export interface FieldValue {
    */
   sourceText?: string | null;
   statements?: Statement[] | null;
-  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit" | "not_set";
+  status?:
+    | "ok"
+    | "missing_in_sds"
+    | "dropped_essential"
+    | "bad_format"
+    | "conflict"
+    | "does_not_fit"
+    | "not_set"
+    | "stand_in"
+    | "unchecked";
   text?: string | null;
 }
 /**
@@ -912,6 +921,13 @@ export interface Preview {
  * via the `definition` "PreviewRequest".
  */
 export interface PreviewRequest {
+  /**
+   * stand_in fills AI fields by rule (chosen inputs, or the chosen sections' markdown, cut to the field's max_chars) so a template can be checked for overflow without AI.
+   */
+  aiMode?: "agent" | "stand_in";
+  /**
+   * Task token for the AI agent; not needed for stand_in.
+   */
   aiToken?: string | null;
   /**
    * The customer whose values are used, if any.
