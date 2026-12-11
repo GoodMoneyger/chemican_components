@@ -674,6 +674,10 @@ export interface TextStyle {
      */
     lineHeight?: number;
     textAlign?: "left" | "center" | "right" | "justify";
+    /**
+     * Indent of lines filled from a field, e.g. statements under fixed headings.
+     */
+    valueIndentMm?: number;
     verticalAlign?: "top" | "middle" | "bottom";
 }
 /**

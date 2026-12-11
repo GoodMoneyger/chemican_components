@@ -1,12 +1,19 @@
 import { CSSProperties } from '../../../node_modules/react';
+import { TextLine } from './content';
 import { TextElement } from './spec-types';
 export declare const PX_PER_MM: number;
-/** In columns, each line (e.g. one statement) stays whole in one column. */
-export declare const KEEP_LINE_WHOLE: {
-    readonly breakInside: "avoid";
-};
-/** Lines that must stay whole, or null when the text flows freely. */
-export declare function wholeLines(element: TextElement, text: string): string[] | null;
+/** One line of text drawn as its own block: a statement, a heading, or a line of a field's value. */
+export interface TextBlock {
+    text: string;
+    style: CSSProperties;
+}
+/**
+ * The text as separate blocks, or null when it flows as one text. In columns, each line (e.g. one statement)
+ * stays whole in one column; with a value indent, lines filled from a field are indented, wrapped lines too.
+ */
+export declare function textBlocks(element: TextElement, lines: TextLine[]): TextBlock[] | null;
+/** The text of the lines as one string, for text that flows freely. */
+export declare function joinLines(lines: TextLine[]): string;
 /**
  * Width of the text area for a box width. CSS letter spacing also adds space after the last character,
  * so the area is one spacing wider on the right; the glyphs then still end at the box edge.
