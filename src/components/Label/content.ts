@@ -13,11 +13,13 @@ export function placeholderKeys(content: string): string[] {
 /**
  * The text a field puts on the label. Statements follow the field's SDS format
  * (pattern with {code} and {text}, limit, join); without one they go one per line.
+ * `tight` joins them with the format's joinWhenTight instead, where it has one.
  * Other placeholders in the pattern are dropped.
  */
 export function valueText(
   value: FieldValue | undefined,
-  field?: Field | undefined
+  field?: Field | undefined,
+  tight = false
 ): string {
   if (!value) return '';
   if (!value.statements) return value.text ?? '';
@@ -27,15 +29,33 @@ export function valueText(
     ? value.statements.slice(0, format.limit)
     : value.statements;
   const pattern = format.pattern ?? '{text}';
-  return items
-    .map((s) =>
-      pattern
-        .replace(/\{(\w+)\}/g, (_, key: string) =>
-          key === 'code' ? (s.code ?? '') : key === 'text' ? s.text : ''
-        )
-        .trim()
-    )
-    .join(format.join ?? '\n');
+  const texts = items.map((s) =>
+    pattern
+      .replace(/\{(\w+)\}/g, (_, key: string) =>
+        key === 'code' ? (s.code ?? '') : key === 'text' ? s.text : ''
+      )
+      .trim()
+  );
+  if (tight && format.joinWhenTight) return runOn(texts, format.joinWhenTight);
+  return texts.join(format.join ?? '\n');
+}
+
+/** Joins items with `join`, without repeating its mark after an item that already ends with it (「。」 + 「。」). */
+function runOn(texts: string[], join: string): string {
+  const mark = join.trimEnd();
+  return texts.reduce((all, text, i) => {
+    if (i === 0) return text;
+    const sep = mark && all.endsWith(mark) ? join.slice(mark.length) : join;
+    return all + sep + text;
+  }, '');
+}
+
+/** Whether a content's lists can run on more tightly (a field in it has joinWhenTight). */
+export function canRunOn(content: string, fields: Field[] = []): boolean {
+  return placeholderKeys(content).some((key) => {
+    const source = fields.find((f) => f.key === key)?.source;
+    return source?.type === 'sds' && !!source.format?.joinWhenTight;
+  });
 }
 
 /** One line of a text element's content, filled. `field` is true for a line that is only a field's value. */
@@ -53,13 +73,15 @@ export interface TextLine {
 export function resolveLines(
   content: string,
   values: LabelValues['values'],
-  fields: Field[] = []
+  fields: Field[] = [],
+  tight = false
 ): TextLine[] {
   const fill = (line: string) =>
     line.replace(PLACEHOLDER, (_, key: string) =>
       valueText(
         values[key],
-        fields.find((f) => f.key === key)
+        fields.find((f) => f.key === key),
+        tight
       )
     );
   const rows = content.split('\n').map((line) => {
