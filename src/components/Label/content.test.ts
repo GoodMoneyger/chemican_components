@@ -101,6 +101,27 @@ describe('running lists on', () => {
     ).toBe('Keep cool. Wear gloves. Rinse');
   });
 
+  it('lets a run-on list break across columns, one statement per line not', () => {
+    const element = {
+      id: 'h',
+      type: 'text',
+      x: 0,
+      y: 0,
+      w: 50,
+      h: 20,
+      columns: 2,
+      content: '{{p_prevention}}',
+      style: { fontSizePt: 8 },
+    } as TextElement;
+    const blocks = (tight: boolean) =>
+      textBlocks(
+        element,
+        resolveLines(element.content, VALUES, [tightField], tight)
+      )?.map((b) => b.style.breakInside);
+    expect(blocks(false)).toEqual(['avoid', 'avoid']);
+    expect(blocks(true)).toEqual([undefined]);
+  });
+
   it('knows which content can run on', () => {
     expect(canRunOn('注意\n{{p_prevention}}', [tightField])).toBe(true);
     expect(canRunOn('{{p_prevention}}', FIELDS)).toBe(false);

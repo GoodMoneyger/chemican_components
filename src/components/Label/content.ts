@@ -62,6 +62,8 @@ export function canRunOn(content: string, fields: Field[] = []): boolean {
 export interface TextLine {
   text: string;
   field: boolean;
+  /** A list run on in one paragraph (`tight`), which may break across columns. */
+  runOn?: boolean;
 }
 
 /**
@@ -88,9 +90,11 @@ export function resolveLines(
     const keys = placeholderKeys(line);
     const onlyFields = keys.length > 0 && !line.replace(PLACEHOLDER, '').trim();
     const text = fill(line);
+    const runOn = tight && canRunOn(line, fields);
     return {
       text,
       field: onlyFields,
+      runOn,
       heading: keys.length === 0 && HEADING.test(line),
       dropped:
         onlyFields &&
@@ -111,7 +115,9 @@ export function resolveLines(
   });
   return rows
     .filter((r) => !r.dropped)
-    .map(({ text, field }) => ({ text, field }));
+    .map(({ text, field, runOn }) =>
+      runOn ? { text, field, runOn } : { text, field }
+    );
 }
 
 function isStatementList(key: string, fields: Field[]): boolean {
