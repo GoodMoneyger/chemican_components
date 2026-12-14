@@ -181,7 +181,15 @@ describe('fitText', () => {
     const layout = fitTextOrRunOn(el, (tight) => lines(tight ? 1 : 4), true);
     expect(layout.tight).toBe(true);
     expect(layout.fontSizePt).toBeGreaterThan(fitText(el, lines(4)).fontSizePt);
-    expect(fitTextOrRunOn(el, () => lines(1), true).tight).toBeUndefined();
+    // One per line wins a tie, and wins when running on does not fit.
+    expect(fitTextOrRunOn(el, () => lines(4), true).tight).toBeUndefined();
+    const tooWide: Measure = (_, sizePt) => ({
+      heightMm: sizePt * MM_PER_PT * 1.2,
+      tooWide: true,
+    });
+    expect(
+      fitTextOrRunOn(el, (t) => (t ? tooWide : lines(4)), true).tight
+    ).toBeUndefined();
     expect(fitTextOrRunOn(el, (t) => lines(t ? 1 : 4), false).tight).toBe(
       undefined
     );

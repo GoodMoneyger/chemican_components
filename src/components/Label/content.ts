@@ -43,11 +43,13 @@ export function valueText(
 /** Joins items with `join`, without repeating its mark after an item that already ends with it (「。」 + 「。」). */
 function runOn(texts: string[], join: string): string {
   const mark = join.trimEnd();
-  return texts.reduce((all, text, i) => {
-    if (i === 0) return text;
-    const sep = mark && all.endsWith(mark) ? join.slice(mark.length) : join;
-    return all + sep + text;
-  }, '');
+  return texts
+    .filter((text) => text)
+    .reduce((all, text, i) => {
+      if (i === 0) return text;
+      const sep = mark && all.endsWith(mark) ? join.slice(mark.length) : join;
+      return all + sep + text;
+    }, '');
 }
 
 /** Whether a content's lists can run on more tightly (a field in it has joinWhenTight). */

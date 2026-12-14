@@ -91,6 +91,7 @@ describe('running lists on', () => {
       p_prevention: {
         statements: [
           { text: 'Keep cool.' },
+          { text: '' },
           { text: 'Wear gloves' },
           { text: 'Rinse' },
         ],
