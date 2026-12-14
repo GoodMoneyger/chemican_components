@@ -187,3 +187,37 @@ function DisabledExample() {
 export const Disabled: Story = {
   render: () => <DisabledExample />,
 };
+
+const makeTags = (count: number) =>
+  Array.from(
+    { length: count },
+    (_, i) => `${String(i + 1).padStart(2, '0')}-64db7269-b111-4a6f-8d01`
+  );
+
+function TagCountExample({ count }: { count: number }) {
+  const [tags, setTags] = useState<string[]>(() => makeTags(count));
+  return <TextField.TagInput value={tags} onChange={setTags} />;
+}
+
+function TagCountsExample() {
+  return (
+    <div className="gap-md w-96 flex flex-col">
+      {[1, 3, 6, 20].map((count) => (
+        <div key={count} className="gap-xxs flex flex-col">
+          <span className="text-body-secondary text-sm">
+            {count} {count === 1 ? 'tag' : 'tags'}
+          </span>
+          <TagCountExample count={count} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The field grows with its tags. Past the maximum height it scrolls, and the
+ * first tag can still be scrolled to.
+ */
+export const TagCounts: Story = {
+  render: () => <TagCountsExample />,
+};
