@@ -654,6 +654,10 @@ export interface TextFit {
      * Smallest size the text may shrink to; below that the field does not fit.
      */
     minFontSizePt: number;
+    /**
+     * The text never breaks into more lines; it only shrinks, down to the smallest size.
+     */
+    singleLine?: boolean | null;
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
