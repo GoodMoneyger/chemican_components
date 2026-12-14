@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@ed81a61d830179e32e5e84786cd5befdeb55c322 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@2a907d3af194190c25df4aaedfb844f875311a2c (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -265,7 +265,7 @@ export interface SdsFormat {
    */
   join?: string | null;
   /**
-   * Joins list values instead of join when the list fits better that way, e.g. 「。」.
+   * Joins statements instead of join when they fit better that way, e.g. 「。」.
    */
   joinWhenTight?: string | null;
   /**
@@ -683,7 +683,7 @@ export interface TextFit {
   /**
    * The text never breaks into more lines; it only shrinks, down to the smallest size.
    */
-  singleLine?: boolean;
+  singleLine?: boolean | null;
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
