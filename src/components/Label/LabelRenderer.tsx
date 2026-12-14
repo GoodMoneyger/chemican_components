@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { type TextLine, resolveLines } from './content';
+import { type TextLine, canRunOn, resolveLines } from './content';
 import { FieldOverlay } from './FieldOverlay';
 import type { LabelFieldState } from './FieldOverlay';
-import { fitText } from './fit';
+import { fitTextOrRunOn } from './fit';
 import type { TextLayout } from './fit';
 import { domMeasure } from './measure';
 import { layoutPictograms } from './pictogramLayout';
@@ -136,6 +136,9 @@ function useTextLayouts(
         .map((e) => ({
           element: e,
           lines: resolveLines(e.content, values, template.fields),
+          tightLines: canRunOn(e.content, template.fields)
+            ? resolveLines(e.content, values, template.fields, true)
+            : null,
         })),
     [template, values]
   );
@@ -144,8 +147,13 @@ function useTextLayouts(
 
   useLayoutEffect(() => {
     const next: Record<string, TextLayout> = {};
-    for (const { element, lines } of texts)
-      next[element.id] = fitText(element, domMeasure(element, lines));
+    for (const { element, lines, tightLines } of texts)
+      next[element.id] = fitTextOrRunOn(
+        element,
+        (tight) =>
+          domMeasure(element, tight && tightLines ? tightLines : lines),
+        !!tightLines
+      );
     setLayouts(next);
     onLayout?.(next);
     // onLayout is a callback for the caller; a new function each render must not lay out again.
@@ -175,7 +183,12 @@ function ElementView({
       return (
         <TextView
           element={element}
-          lines={resolveLines(element.content, values, template.fields)}
+          lines={resolveLines(
+            element.content,
+            values,
+            template.fields,
+            layout?.tight
+          )}
           layout={layout}
         />
       );

@@ -10,6 +10,8 @@ export interface TextLayout {
   box: Box;
   fontSizePt: number;
   fits: boolean;
+  /** Lists are run on with their joinWhenTight, as that fits better than one item per line. */
+  tight?: boolean;
 }
 
 const STEP_PT = 0.25;
@@ -85,6 +87,28 @@ export function fitText(element: TextElement, measure: Measure): TextLayout {
     fontSizePt: s,
     fits: true,
   };
+}
+
+/**
+ * Like fitText, for a text whose lists can also run on (`canRunOn`). One item per line is kept unless it does not
+ * fit at the text's own size and running on fits at a larger size, or fits where one per line does not.
+ */
+export function fitTextOrRunOn(
+  element: TextElement,
+  measure: (tight: boolean) => Measure,
+  canRunOn: boolean
+): TextLayout {
+  const normal = fitText(element, measure(false));
+  if (
+    !canRunOn ||
+    (normal.fits && normal.fontSizePt >= element.style.fontSizePt)
+  )
+    return normal;
+  const tight = fitText(element, measure(true));
+  const better =
+    (tight.fits && !normal.fits) ||
+    (tight.fits === normal.fits && tight.fontSizePt > normal.fontSizePt);
+  return better ? { ...tight, tight: true } : normal;
 }
 
 interface Span {

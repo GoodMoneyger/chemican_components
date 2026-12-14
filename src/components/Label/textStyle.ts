@@ -13,7 +13,7 @@ export interface TextBlock {
 
 /**
  * The text as separate blocks, or null when it flows as one text. In columns, each line (e.g. one statement)
- * stays whole in one column; with a value indent, lines filled from a field are indented, wrapped lines too.
+ * stays whole in one column, except a list run on in one paragraph, which may continue in the next; with a value indent, lines filled from a field are indented, wrapped lines too.
  */
 export function textBlocks(
   element: TextElement,
@@ -29,7 +29,7 @@ export function textBlocks(
         // an empty block would have no height; a line break in the text has one
         text: text || '\u200b',
         style: {
-          breakInside: columns ? 'avoid' : undefined,
+          breakInside: columns && !line.runOn ? 'avoid' : undefined,
           paddingLeft: indent && line.field ? `${indent}mm` : undefined,
         },
       }))
