@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.22.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.21.1...v1.22.0) (2026-12-14)
+
+### Features
+
+* **label:** Keep single-line texts on one line ([8105230](https://github.com/GoodMoneyger/chemican_components/commit/8105230d719c323f1195afef5cf873d6befac234))
+* **label:** Run lists on when that fits better than one per line ([83c26b5](https://github.com/GoodMoneyger/chemican_components/commit/83c26b50f35e92ba0f97b4fbed89ddc14941224d))
+
+### Bug Fixes
+
+* **label:** Drop empty items before running a list on, test the cases one per line wins ([d694db3](https://github.com/GoodMoneyger/chemican_components/commit/d694db3d465108ed684cfaf4514deb73ee53cca0))
+* **label:** Let a run-on list break across columns, export canRunOn ([c463901](https://github.com/GoodMoneyger/chemican_components/commit/c463901f85f96d059bbe36731d3093af92a6dc1d))
+
+### Chores
+
+* **label:** Copy the spec types with singleLine left unset by default ([df02689](https://github.com/GoodMoneyger/chemican_components/commit/df0268950301ccda2a24afedb75fdec8b7a69d21))
+
 ## [1.21.1](github.com/GoodMoneyger/chemican_components/compare/v1.21.0...v1.21.1) (2026-12-14)
 
 ### Bug Fixes
