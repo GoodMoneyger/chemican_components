@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.21.1](github.com/GoodMoneyger/chemican_components/compare/v1.21.0...v1.21.1) (2026-12-14)
+
+### Bug Fixes
+
+* **textfield:** Keep the first tags of TagInput reachable when it scrolls ([eab9ed5](github.com/GoodMoneyger/chemican_components/commits/eab9ed5fe9872c2757027309ba2513bbdc48379f)), references [GoodMoneyger/sds_scan_general#4745](GoodMoneyger/sds_scan_general/issues/4745)
+
+### Build
+
+* **deps:** bump the npm-minor-patch group with 7 updates ([5141abb](github.com/GoodMoneyger/chemican_components/commits/5141abbaf2e86ddfc9b5ef5d3d2c8a34daf012d1))
+
 ## [1.21.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.20.0...v1.21.0) (2026-12-11)
 
 ### Features
