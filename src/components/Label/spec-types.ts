@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@d8ab7c605c8f19f20feca14c6f176b91bb3a318a (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@ed931f3a18a3a635866fe3634044d49854a2bc06 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -679,7 +679,7 @@ export interface TextFit {
   /**
    * The text never breaks into more lines; it only shrinks, down to the smallest size.
    */
-  singleLine?: boolean;
+  singleLine?: boolean | null;
 }
 /**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
