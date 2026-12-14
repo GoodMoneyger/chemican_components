@@ -8,6 +8,8 @@ export interface TextLayout {
     box: Box;
     fontSizePt: number;
     fits: boolean;
+    /** Lists are run on with their joinWhenTight, as that fits better than one item per line. */
+    tight?: boolean;
 }
 /**
  * Where a text element goes and at what size, for the text it holds.
@@ -18,3 +20,8 @@ export interface TextLayout {
  * Text that still does not fit is placed in the full max box at the minimum size, with `fits: false`.
  */
 export declare function fitText(element: TextElement, measure: Measure): TextLayout;
+/**
+ * Like fitText, for a text whose lists can also run on (`canRunOn`). One item per line is kept unless it does not
+ * fit at the text's own size and running on fits at a larger size, or fits where one per line does not.
+ */
+export declare function fitTextOrRunOn(element: TextElement, measure: (tight: boolean) => Measure, canRunOn: boolean): TextLayout;

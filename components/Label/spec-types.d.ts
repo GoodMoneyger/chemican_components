@@ -261,6 +261,10 @@ export interface SdsFormat {
      */
     join?: string | null;
     /**
+     * Joins statements instead of join when they fit better that way, e.g. 「。」.
+     */
+    joinWhenTight?: string | null;
+    /**
      * Keeps only the first N list items.
      */
     limit?: number | null;

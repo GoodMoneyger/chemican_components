@@ -1,8 +1,8 @@
 export { LabelRenderer } from './LabelRenderer';
 export type { LabelRendererProps } from './LabelRenderer';
-export { fitText } from './fit';
+export { fitText, fitTextOrRunOn } from './fit';
 export type { Measure, TextLayout } from './fit';
-export { placeholderKeys, resolveContent, resolveLines, valueText, } from './content';
+export { canRunOn, placeholderKeys, resolveContent, resolveLines, valueText, } from './content';
 export type { TextLine } from './content';
 export { textBlocks } from './textStyle';
 export type { TextBlock } from './textStyle';

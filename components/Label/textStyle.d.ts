@@ -9,7 +9,7 @@ export interface TextBlock {
 }
 /**
  * The text as separate blocks, or null when it flows as one text. In columns, each line (e.g. one statement)
- * stays whole in one column; with a value indent, lines filled from a field are indented, wrapped lines too.
+ * stays whole in one column, except a list run on in one paragraph, which may continue in the next; with a value indent, lines filled from a field are indented, wrapped lines too.
  */
 export declare function textBlocks(element: TextElement, lines: TextLine[]): TextBlock[] | null;
 /** The text of the lines as one string, for text that flows freely. */
