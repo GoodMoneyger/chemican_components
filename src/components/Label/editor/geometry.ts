@@ -51,6 +51,16 @@ export function sameLayout(a: EditableElement, b: EditableElement): boolean {
   return layout(a) === layout(b);
 }
 
+/** One box: a text whose max box is its own box, so there is no second box to show or drag. */
+export function maxBoxIsBox(element: EditableElement): boolean {
+  return (
+    element.type === 'text' &&
+    !!element.fit &&
+    JSON.stringify(tidy(element.fit.maxBox)) ===
+      JSON.stringify(tidy(boxOf(element)))
+  );
+}
+
 export function boxOf(element: EditableElement): Box {
   return { x: element.x, y: element.y, w: element.w, h: element.h };
 }
@@ -93,6 +103,9 @@ export function applyEdit<T extends EditableElement>(
       : moveBox(box, dx, dy, page);
   const moved = { ...element, ...tidy(next) };
   if (moved.type !== 'text' || !moved.fit || !maxBox) return moved;
+  // One box: a text whose max box is its box keeps them the same, so the area stays what staff drew.
+  if (maxBoxIsBox(element))
+    return { ...moved, fit: { ...moved.fit, maxBox: tidy(next) } };
 
   const nextMax = edit.handle
     ? union(maxBox, next)

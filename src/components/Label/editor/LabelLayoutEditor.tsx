@@ -16,6 +16,7 @@ import {
   boxOf,
   canResize,
   isEditable,
+  maxBoxIsBox,
   sameLayout,
   STEP_MM,
   unusedMaxEdge,
@@ -207,7 +208,8 @@ export function LabelLayoutEditor({
             >
               {(showMaxBoxes || element.id === selectedId) &&
                 element.type === 'text' &&
-                element.fit && (
+                element.fit &&
+                !maxBoxIsBox(element) && (
                   <rect {...rectProps(element.fit.maxBox)} data-max-box="" />
                 )}
               <rect
@@ -235,6 +237,7 @@ export function LabelLayoutEditor({
           <g transform={rotation(selected)}>
             {selected.type === 'text' &&
               selected.fit &&
+              !maxBoxIsBox(selected) &&
               canResize(selected) && (
                 <MaxBoxGrips
                   box={selected.fit.maxBox}
