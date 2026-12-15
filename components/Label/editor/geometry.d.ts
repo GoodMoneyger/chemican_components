@@ -23,6 +23,8 @@ export declare function canResize(element: EditableElement): boolean;
 export declare function unusedMaxEdge(element: EditableElement): 'n' | 's' | undefined;
 /** Whether two versions of an element have the same box and max box. */
 export declare function sameLayout(a: EditableElement, b: EditableElement): boolean;
+/** One box: a text whose max box is its own box, so there is no second box to show or drag. */
+export declare function maxBoxIsBox(element: EditableElement): boolean;
 export declare function boxOf(element: EditableElement): Box;
 /**
  * The element after an edit, kept on the page. A text's max box always holds its box:
