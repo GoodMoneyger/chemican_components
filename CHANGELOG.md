@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.23.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.22.0...v1.23.0) (2026-12-15)
+
+### Features
+
+* **label:** Show one box for a text whose max box is its box ([db17ab1](https://github.com/GoodMoneyger/chemican_components/commit/db17ab113f96e8cc51f0edb4705c339c0ec3a287))
+
 ## [1.22.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.21.1...v1.22.0) (2026-12-14)
 
 ### Features
