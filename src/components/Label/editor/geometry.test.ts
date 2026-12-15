@@ -5,6 +5,7 @@ import type { ImageElement, Page, TextElement } from '../spec-types';
 import {
   applyEdit,
   isEditable,
+  maxBoxIsBox,
   resizeBox,
   sameLayout,
   withElement,
@@ -127,6 +128,31 @@ describe('applyEdit', () => {
       page
     );
     expect(edited).toMatchObject({ x: 15, y: 10, w: 15, h: 10 });
+  });
+});
+
+describe('one box', () => {
+  const oneBox: TextElement = {
+    ...text,
+    fit: { ...text.fit!, maxBox: { x: 10, y: 10, w: 30, h: 8 } },
+  };
+
+  it('sees a text whose max box is its box', () => {
+    expect(maxBoxIsBox(oneBox)).toBe(true);
+    expect(maxBoxIsBox(text)).toBe(false);
+    expect(maxBoxIsBox(image)).toBe(false);
+  });
+
+  it('keeps the max box equal to the box when it is moved or resized', () => {
+    const moved = applyEdit(oneBox, { target: 'box', dx: 5, dy: 2 }, page);
+    expect(moved.fit?.maxBox).toEqual({ x: 15, y: 12, w: 30, h: 8 });
+    const shrunk = applyEdit(
+      oneBox,
+      { target: 'box', handle: 'se', dx: -10, dy: -2 },
+      page
+    );
+    expect(shrunk).toMatchObject({ w: 20, h: 6 });
+    expect(maxBoxIsBox(shrunk)).toBe(true);
   });
 });
 
