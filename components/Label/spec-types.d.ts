@@ -358,7 +358,7 @@ export interface FieldValue {
      */
     sourceText?: string | null;
     statements?: Statement[] | null;
-    status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "does_not_fit" | "not_set" | "stand_in" | "unchecked";
+    status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "not_set";
     text?: string | null;
 }
 /**
@@ -863,9 +863,9 @@ export interface Page {
 export interface ImportSource {
     filename: string;
     /**
-     * vector: the PDF has a text layer. ocr: text was recovered from an image.
+     * Always vector: the import reads the text layer and refuses image-only pages.
      */
-    method: "vector" | "ocr";
+    method: "vector";
     pageIndex: number;
     pages: number;
 }
@@ -908,11 +908,7 @@ export interface Preview {
  */
 export interface PreviewRequest {
     /**
-     * stand_in fills AI fields by rule (chosen inputs, or the chosen sections' markdown, cut to the field's max_chars) so a template can be checked for overflow without AI.
-     */
-    aiMode?: "agent" | "stand_in";
-    /**
-     * Task token for the AI agent; not needed for stand_in.
+     * Task token for the AI agent; needed for AI fields.
      */
     aiToken?: string | null;
     /**
