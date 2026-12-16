@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@2a907d3af194190c25df4aaedfb844f875311a2c (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@a1bb79d9e3bc18f808de71a639279462320b0182 (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -362,16 +362,7 @@ export interface FieldValue {
    */
   sourceText?: string | null;
   statements?: Statement[] | null;
-  status?:
-    | "ok"
-    | "missing_in_sds"
-    | "dropped_essential"
-    | "bad_format"
-    | "conflict"
-    | "does_not_fit"
-    | "not_set"
-    | "stand_in"
-    | "unchecked";
+  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "not_set";
   text?: string | null;
 }
 /**
@@ -885,9 +876,9 @@ export interface Page {
 export interface ImportSource {
   filename: string;
   /**
-   * vector: the PDF has a text layer. ocr: text was recovered from an image.
+   * Always vector: the import reads the text layer and refuses image-only pages.
    */
-  method: "vector" | "ocr";
+  method: "vector";
   pageIndex: number;
   pages: number;
 }
@@ -930,11 +921,7 @@ export interface Preview {
  */
 export interface PreviewRequest {
   /**
-   * stand_in fills AI fields by rule (chosen inputs, or the chosen sections' markdown, cut to the field's max_chars) so a template can be checked for overflow without AI.
-   */
-  aiMode?: "agent" | "stand_in";
-  /**
-   * Task token for the AI agent; not needed for stand_in.
+   * Task token for the AI agent; needed for AI fields.
    */
   aiToken?: string | null;
   /**
