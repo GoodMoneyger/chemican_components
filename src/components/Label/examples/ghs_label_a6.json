@@ -60,23 +60,17 @@
     {
       "key": "company_name",
       "label": "会社名",
-      "source": { "type": "company", "key": "name" }
+      "source": { "type": "sds", "path": "section1.name" }
     },
     {
       "key": "company_address",
       "label": "住所",
-      "source": { "type": "company", "key": "address" }
+      "source": { "type": "sds", "path": "section1.address" }
     },
     {
       "key": "emergency_phone",
       "label": "緊急連絡先",
-      "source": { "type": "company", "key": "emergency_phone" }
-    },
-    {
-      "key": "company_logo",
-      "label": "ロゴ",
-      "kind": "image",
-      "source": { "type": "company", "key": "logo" }
+      "source": { "type": "sds", "path": "section1.emergency_phone" }
     },
     {
       "key": "amount",
@@ -218,15 +212,6 @@
       "x2": 144,
       "y2": 80,
       "style": { "stroke": "#000000", "strokeWidthMm": 0.25 }
-    },
-    {
-      "id": "logo",
-      "type": "image",
-      "x": 4,
-      "y": 83,
-      "w": 18,
-      "h": 8,
-      "field": "company_logo"
     },
     {
       "id": "supplier",

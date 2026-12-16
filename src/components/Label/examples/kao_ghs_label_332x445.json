@@ -27,18 +27,12 @@
     {
       "key": "company_name",
       "label": "会社名",
-      "source": { "type": "company", "key": "name" }
+      "source": { "type": "fixed", "value": "花王株式会社" }
     },
     {
       "key": "company_address",
       "label": "住所",
-      "source": { "type": "company", "key": "address" }
-    },
-    {
-      "key": "company_logo",
-      "label": "ロゴ",
-      "kind": "image",
-      "source": { "type": "company", "key": "logo" }
+      "source": { "type": "fixed", "value": "東京都中央区日本橋茅場町1-14-10" }
     },
     {
       "key": "lot",
@@ -153,7 +147,7 @@
     {
       "key": "transport_emergency_phone",
       "label": "輸送時の緊急連絡先",
-      "source": { "type": "company", "key": "transport_emergency_phone" }
+      "source": { "type": "fixed", "value": "073-423-8151" }
     }
   ],
   "elements": [
@@ -298,16 +292,6 @@
         "maxBox": { "x": 15.5, "y": 74.0, "w": 126, "h": 21 },
         "minFontSizePt": 34.9
       }
-    },
-    {
-      "id": "logo",
-      "type": "image",
-      "x": 149.9,
-      "y": 72.7,
-      "w": 68.8,
-      "h": 32.5,
-      "role": "logo",
-      "field": "company_logo"
     },
     {
       "id": "address",
