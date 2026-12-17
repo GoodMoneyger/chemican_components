@@ -12,7 +12,10 @@ describe('MobileNavigation openMenuIndicator', () => {
       <MobileNavigation>{null}</MobileNavigation>
     );
 
-    expect(menuButton(html)).not.toContain('data-slot="indicator"');
+    const button = menuButton(html);
+
+    expect(button).toContain('<span class="sr-only">メニューを開く</span>');
+    expect(button).not.toContain('data-slot="indicator"');
   });
 
   it('shows a dot hidden from assistive technology on the menu button', () => {
