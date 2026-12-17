@@ -8,14 +8,10 @@
     },
     "product_name": { "text": "コータミン　８６Ｐ　コンク", "origin": "sds" },
     "product_name_en": { "text": "QUARTAMIN 86P CONC", "origin": "manual" },
-    "company_name": { "text": "花王株式会社", "origin": "company" },
+    "company_name": { "text": "花王株式会社", "origin": "fixed" },
     "company_address": {
       "text": "東京都中央区日本橋茅場町1-14-10",
-      "origin": "company"
-    },
-    "company_logo": {
-      "image": "gs://label-company-assets/kao/logo.svg",
-      "origin": "company"
+      "origin": "fixed"
     },
     "net_weight": { "text": "15", "origin": "manual" },
     "component_names": {
@@ -131,6 +127,6 @@
     },
     "guide_number": { "text": "127", "origin": "rule" },
     "un_number": { "text": "UN1993", "origin": "sds" },
-    "transport_emergency_phone": { "text": "073-423-8151", "origin": "company" }
+    "transport_emergency_phone": { "text": "073-423-8151", "origin": "fixed" }
   }
 }

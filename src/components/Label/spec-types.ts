@@ -1,4 +1,4 @@
-// Copied from GoodMoneyger/sds_manager_label_service@a1bb79d9e3bc18f808de71a639279462320b0182 (label_spec/generated/types.ts).
+// Copied from GoodMoneyger/sds_manager_label_service@1282792542e384caef5f37ec431ed903dc6d72ce (label_spec/generated/types.ts).
 // Do not edit; run: node tools/copy-label-spec-types.mjs <path to label_spec>
 /* Generated from generated/schema.json by json-schema-to-typescript. Do not edit; run make generate. */
 
@@ -212,19 +212,6 @@ export interface ValueProblem {
   limit?: number | null;
 }
 /**
- * A company value: the same on all labels of one company.
- *
- * This interface was referenced by `LabelSpec`'s JSON-Schema
- * via the `definition` "CompanySource".
- */
-export interface CompanySource {
-  /**
-   * Company value key, e.g. name, address, emergency_phone or logo.
-   */
-  key: string;
-  type: "company";
-}
-/**
  * This interface was referenced by `LabelSpec`'s JSON-Schema
  * via the `definition` "Field".
  */
@@ -237,7 +224,7 @@ export interface Field {
   label: string;
   maxChars?: number | null;
   required?: boolean;
-  source: SdsSource | RuleSource | AiSource | FixedSource | CompanySource | ManualSource | PerPrintSource;
+  source: SdsSource | RuleSource | AiSource | FixedSource | ManualSource | PerPrintSource;
 }
 /**
  * Copied from the SDS data, with simple formatting.
@@ -355,14 +342,14 @@ export interface FieldValue {
    * Asset path, e.g. the company logo.
    */
   image?: string | null;
-  origin: "sds" | "rule" | "ai" | "fixed" | "company" | "manual" | "per_print" | "edited";
+  origin: "sds" | "rule" | "ai" | "fixed" | "manual" | "per_print" | "edited";
   pictograms?: ("GHS01" | "GHS02" | "GHS03" | "GHS04" | "GHS05" | "GHS06" | "GHS07" | "GHS08" | "GHS09")[] | null;
   /**
    * The SDS text the value was built from.
    */
   sourceText?: string | null;
   statements?: Statement[] | null;
-  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict" | "not_set";
+  status?: "ok" | "missing_in_sds" | "dropped_essential" | "bad_format" | "conflict";
   text?: string | null;
 }
 /**
@@ -385,12 +372,6 @@ export interface FillRequest {
    */
   aiToken?: string | null;
   companyId: string;
-  /**
-   * name, address, phone, emergency_phone, logo, ... as the company has set them. A missing, null or blank value fills as not_set.
-   */
-  companyValues?: {
-    [k: string]: string | null;
-  };
   sds: SdsInput;
   template: TemplateRef;
 }
@@ -925,12 +906,9 @@ export interface PreviewRequest {
    */
   aiToken?: string | null;
   /**
-   * The customer whose values are used, if any.
+   * The customer the preview is for, if any.
    */
   companyId?: string | null;
-  companyValues?: {
-    [k: string]: string | null;
-  };
   /**
    * @minItems 1
    * @maxItems 3
