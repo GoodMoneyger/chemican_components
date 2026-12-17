@@ -30,8 +30,7 @@ const defaultAnimation = {
   duration: 270,
 } satisfies MobileNavigationAnimation;
 
-export interface MobileNavigationProps
-  extends React.HTMLAttributes<HTMLElement> {
+export interface MobileNavigationProps extends React.HTMLAttributes<HTMLElement> {
   /** Content on the left of the bar, usually a logo such as `Logo` */
   header?: React.ReactNode;
   /** Content next to the menu button, e.g. a user chip */
@@ -56,6 +55,11 @@ export interface MobileNavigationProps
    */
   animation?: false | MobileNavigationAnimation;
   openMenuLabel?: React.ReactNode;
+  /**
+   * Shows a dot on the menu button, e.g. while an item in the menu has unread
+   * entries. The dot is not announced, so say the same in `openMenuLabel`.
+   */
+  openMenuIndicator?: boolean;
   closeMenuLabel?: React.ReactNode;
   /** Accessible title of the open menu */
   menuLabel?: React.ReactNode;
@@ -78,21 +82,29 @@ const MenuButton = React.forwardRef<
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
     icon: TablerIcon;
     label: React.ReactNode;
+    indicator?: boolean;
   }
->(({ icon: Icon, label, className, ...props }, ref) => (
+>(({ icon: Icon, label, indicator = false, className, ...props }, ref) => (
   <button
     ref={ref}
     type="button"
     className={cn(
       `text-shape-primary hover:bg-interactive-neutral-hover
-      focus-visible:ring-interactive-focused size-10 rounded-sm inline-flex
-      shrink-0 cursor-pointer items-center justify-center focus-visible:ring-2
-      focus-visible:outline-none`,
+      focus-visible:ring-interactive-focused size-10 rounded-sm relative
+      inline-flex shrink-0 cursor-pointer items-center justify-center
+      focus-visible:ring-2 focus-visible:outline-none`,
       className
     )}
     {...props}
   >
     <Icon className="size-6" aria-hidden />
+    {indicator && (
+      <span
+        aria-hidden
+        data-slot="indicator"
+        className="bg-status-alert size-2 top-2 right-2 absolute rounded-full"
+      />
+    )}
     <span className="sr-only">{label}</span>
   </button>
 ));
@@ -121,6 +133,7 @@ export const MobileNavigation = React.forwardRef<
       onOpenChange,
       animation,
       openMenuLabel = 'メニューを開く',
+      openMenuIndicator = false,
       closeMenuLabel = 'メニューを閉じる',
       menuLabel = 'メニュー',
       className,
@@ -214,7 +227,11 @@ export const MobileNavigation = React.forwardRef<
             {bar(
               end,
               <RadixDialog.Trigger asChild>
-                <MenuButton icon={IconMenu2} label={openMenuLabel} />
+                <MenuButton
+                  icon={IconMenu2}
+                  label={openMenuLabel}
+                  indicator={openMenuIndicator}
+                />
               </RadixDialog.Trigger>
             )}
           </header>
