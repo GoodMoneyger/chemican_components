@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.24.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.23.0...v1.24.0) (2026-12-18)
+
+### Features
+
+* **mobilenavigation:** Show a dot on the menu button with openMenuIndicator ([da93281](https://github.com/GoodMoneyger/chemican_components/commit/da93281b1630e75cfce336b5c215903a8eae82a1))
+
+### Chores
+
+* **label:** Copy the spec types after the label cleanup ([4610b49](https://github.com/GoodMoneyger/chemican_components/commit/4610b49e7483f23d51d167f1ef5b463daed0634d))
+* **label:** Copy the spec types without the company source ([001e3e6](https://github.com/GoodMoneyger/chemican_components/commit/001e3e6fbbd498fe07b10dfc5a7a0b7332ec72b7))
+
+### Tests
+
+* **mobilenavigation:** Check the menu button is found when it has no dot ([04f046b](https://github.com/GoodMoneyger/chemican_components/commit/04f046b43c3531c74cc4ac8266e5f73f1b00a4e5))
+
 ## [1.23.0](https://github.com/GoodMoneyger/chemican_components/compare/v1.22.0...v1.23.0) (2026-12-15)
 
 ### Features
