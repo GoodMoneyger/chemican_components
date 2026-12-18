@@ -208,3 +208,14 @@ SplitPastedText.args = {
   ...defaultArgs,
   splitPastedText: (text: string) => text.split(/[\r\n\t]+/),
 };
+
+/**
+ * Keeps at most `maxKeywords` keywords. Here only the first three of a
+ * pasted list are added.
+ */
+export const MaxKeywords = Template.bind({});
+MaxKeywords.args = {
+  ...defaultArgs,
+  splitPastedText: (text: string) => text.split(/[\r\n\t]+/),
+  maxKeywords: 3,
+};

@@ -149,6 +149,85 @@ describe('SearchBar splitPastedText', () => {
   });
 });
 
+describe('SearchBar maxKeywords', () => {
+  const pressEnter = () => {
+    act(() => {
+      container
+        .querySelector('input')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+        );
+    });
+  };
+
+  it('drops pasted keywords past the limit', () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchBar
+        initialKeywords={['a']}
+        onSearch={onSearch}
+        searchOnKeywordAdd
+        splitPastedText={splitLines}
+        maxKeywords={3}
+      />
+    );
+
+    paste('b\nc\nd\ne');
+
+    expect(onSearch).toHaveBeenCalledWith(['a', 'b', 'c']);
+  });
+
+  it('adds no keyword on Enter once the limit is reached', () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchBar
+        value="c"
+        initialKeywords={['a', 'b']}
+        onSearch={onSearch}
+        searchOnKeywordAdd
+        maxKeywords={2}
+      />
+    );
+
+    pressEnter();
+
+    expect(onSearch).toHaveBeenCalledWith(['a', 'b']);
+  });
+
+  it('keeps only the first initialKeywords', () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchBar
+        value="d"
+        initialKeywords={['a', 'b', 'c']}
+        onSearch={onSearch}
+        searchOnKeywordAdd
+        maxKeywords={2}
+      />
+    );
+
+    pressEnter();
+
+    expect(onSearch).toHaveBeenCalledWith(['a', 'b']);
+  });
+
+  it('keeps every keyword without maxKeywords', () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchBar
+        value="d"
+        initialKeywords={['a', 'b', 'c']}
+        onSearch={onSearch}
+        searchOnKeywordAdd
+      />
+    );
+
+    pressEnter();
+
+    expect(onSearch).toHaveBeenCalledWith(['a', 'b', 'c', 'd']);
+  });
+});
+
 describe('TagInput splitPastedText', () => {
   it('adds every pasted line as a tag in one change', () => {
     const onChange = vi.fn();
