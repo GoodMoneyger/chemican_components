@@ -101,6 +101,14 @@ export const Default: Story = {
   ),
 };
 
+export const WithOpenMenuIndicator: Story = {
+  args: {
+    openMenuIndicator: true,
+    openMenuLabel: 'メニューを開く（未読のお知らせがあります）',
+  },
+  render: Default.render,
+};
+
 export const WithEndAndMenuTop: Story = {
   args: {
     menuTop: '松本 一紀 ・ 管理者権限でログイン中',
