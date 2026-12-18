@@ -36,6 +36,11 @@ export interface MobileNavigationProps extends React.HTMLAttributes<HTMLElement>
      */
     animation?: false | MobileNavigationAnimation;
     openMenuLabel?: React.ReactNode;
+    /**
+     * Shows a dot on the menu button, e.g. while an item in the menu has unread
+     * entries. The dot is not announced, so say the same in `openMenuLabel`.
+     */
+    openMenuIndicator?: boolean;
     closeMenuLabel?: React.ReactNode;
     /** Accessible title of the open menu */
     menuLabel?: React.ReactNode;
