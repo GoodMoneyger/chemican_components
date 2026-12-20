@@ -221,3 +221,55 @@ export const MobileActiveTabOutOfView: Story = {
     },
   },
 };
+
+export const TwoLine: Story = {
+  render: (args) => (
+    <TabBar {...args} defaultValue="osaka-manufacturing">
+      <Tab value="all">全体</Tab>
+      <Tab value="headquarters">本社</Tab>
+      <Tab value="osaka" subLabel="電子デバイス事業本部">
+        大阪製作所
+      </Tab>
+      <Tab value="osaka-manufacturing" subLabel="大阪製作所">
+        製造部
+      </Tab>
+      <Tab value="kumamoto-quality" subLabel="熊本製作所">
+        品質保証部
+      </Tab>
+    </TabBar>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`subLabel` adds a smaller, secondary line above the label, such as the parent of a department. Tabs without one keep the empty line so every label sits on the same baseline.',
+      },
+    },
+  },
+};
+
+export const TwoLineLimitedWidth: Story = {
+  render: (args) => (
+    <TabBar {...args} defaultValue="quality">
+      <Tab value="all">全体</Tab>
+      <Tab
+        value="quality"
+        subLabel="電子デバイス事業本部 大阪製作所 生産技術統括部"
+        className="max-w-60"
+      >
+        Packaging & Quality Engineering Group
+      </Tab>
+      <Tab value="making" subLabel="大阪製作所" className="max-w-60">
+        製造部
+      </Tab>
+    </TabBar>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With a maximum width in `className`, both lines of a longer tab end in "…". Shorter tabs keep their own width.',
+      },
+    },
+  },
+};

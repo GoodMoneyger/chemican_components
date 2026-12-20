@@ -70,6 +70,23 @@ const moreButtonVariants = cva(
   }
 );
 
+// A two-line tab grows past the fixed height, so it trades vertical padding
+// for the second line.
+const twoLineTabVariants = cva('max-md:h-auto h-auto', {
+  variants: {
+    size: {
+      normal: 'py-xs max-md:py-xxs',
+      small: 'py-xxs',
+    },
+  },
+  defaultVariants: {
+    size: 'normal',
+  },
+});
+
+// Not `truncate`: it also clips the height, and with it letters such as "g".
+const ellipsis = 'max-w-full overflow-x-clip text-ellipsis';
+
 function useHasPointerFine() {
   const [hasFine, setHasFine] = React.useState(
     () =>
@@ -99,10 +116,17 @@ function extractTabs(children: React.ReactNode) {
 
 // TabBar Root Component
 export interface TabBarProps
-  extends React.ComponentPropsWithoutRef<typeof RadixTabs.Root>,
+  extends
+    React.ComponentPropsWithoutRef<typeof RadixTabs.Root>,
     VariantProps<typeof tabBarVariants> {
   /** Label for the overflow "more" button. Receives the count of hidden tabs. Defaults to `(count) => \`${count} more\`` */
   moreLabel?: (count: number) => React.ReactNode;
+}
+
+/** Set by TabBar on each Tab it renders. */
+interface TabLayoutProps {
+  /** Keeps the second line's height when the tab has no `subLabel`, so labels line up. */
+  reserveSubLabel?: boolean;
 }
 
 export const TabBar = React.forwardRef<
@@ -130,6 +154,7 @@ export const TabBar = React.forwardRef<
   } = useHorizontalScrollEdges(listRef);
 
   const tabs = React.useMemo(() => extractTabs(children), [children]);
+  const hasSubLabel = tabs.some((tab) => tab.props.subLabel != null);
 
   const [visibleCount, setVisibleCount] = React.useState(tabs.length);
   const [measured, setMeasured] = React.useState(false);
@@ -247,8 +272,9 @@ export const TabBar = React.forwardRef<
         className={cn(
           tabBarVariants({ size: effectiveSize }),
           'w-full',
+          hasSubLabel && 'max-md:h-auto h-auto',
           !useDropdown &&
-            `overflow-x-auto [scrollbar-width:none]
+            `[scrollbar-width:none] overflow-x-auto
             [&::-webkit-scrollbar]:hidden`
         )}
         role="tablist"
@@ -268,7 +294,8 @@ export const TabBar = React.forwardRef<
               tab.props.className,
               measured && index >= visibleCount && 'hidden'
             ),
-          } as React.Attributes & Partial<TabProps>)
+            reserveSubLabel: hasSubLabel,
+          } as React.Attributes & Partial<TabProps & TabLayoutProps>)
         )}
 
         {hasOverflow && measured && (
@@ -279,6 +306,7 @@ export const TabBar = React.forwardRef<
                   type="button"
                   className={cn(
                     moreButtonVariants({ size: effectiveSize }),
+                    hasSubLabel && 'max-md:h-auto h-auto self-stretch',
                     activeInOverflow &&
                       'font-bold text-interactive-primary-default'
                   )}
@@ -342,21 +370,53 @@ TabBar.displayName = 'TabBar';
 
 // Tab Component
 export interface TabProps
-  extends React.ComponentPropsWithoutRef<typeof RadixTabs.Trigger>,
-    VariantProps<typeof tabVariants> {}
+  extends
+    React.ComponentPropsWithoutRef<typeof RadixTabs.Trigger>,
+    VariantProps<typeof tabVariants> {
+  /**
+   * Smaller, secondary line shown above the label, e.g. the parent of a
+   * department. Once one tab in the bar has it, every tab keeps room for the
+   * line so the labels line up. Ignored with `asChild`. Both lines end in "…"
+   * when `className` limits the width of the tab.
+   */
+  subLabel?: React.ReactNode;
+}
 
 export const Tab = React.forwardRef<
   React.ElementRef<typeof RadixTabs.Trigger>,
   TabProps
->(({ className, size, ...props }, ref) => {
+>((allProps, ref) => {
+  const { className, size, subLabel, reserveSubLabel, children, ...props } =
+    allProps as TabProps & TabLayoutProps;
   const effectiveSize = size ?? 'normal';
+  const isTwoLine = !props.asChild && (subLabel != null || reserveSubLabel);
 
   return (
     <RadixTabs.Trigger
       ref={ref}
-      className={cn(tabVariants({ size: effectiveSize }), className)}
+      className={cn(
+        tabVariants({ size: effectiveSize }),
+        isTwoLine && twoLineTabVariants({ size: effectiveSize }),
+        className
+      )}
       {...props}
-    />
+    >
+      {isTwoLine ? (
+        <span className="gap-xxxs min-w-0 flex flex-col items-start">
+          <span
+            className={cn(
+              ellipsis,
+              'text-body-secondary text-sm leading-[1.2]'
+            )}
+          >
+            {subLabel ?? '\u00a0'}
+          </span>
+          <span className={ellipsis}>{children}</span>
+        </span>
+      ) : (
+        children
+      )}
+    </RadixTabs.Trigger>
   );
 });
 
