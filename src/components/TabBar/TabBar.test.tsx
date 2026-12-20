@@ -86,3 +86,72 @@ describe('Tab subLabel', () => {
     expect(tabs().map((tab) => tab.innerHTML)).toEqual(['タブ1', 'タブ2']);
   });
 });
+
+describe('TabBar overflowMode', () => {
+  const sevenTabs = (overflowMode?: 'menu' | 'scroll') => (
+    <TabBar defaultValue="t1" {...(overflowMode && { overflowMode })}>
+      {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+        <Tab key={n} value={`t${n}`}>
+          {`タブ${n}`}
+        </Tab>
+      ))}
+    </TabBar>
+  );
+
+  // jsdom lays nothing out, so each tab is 100px wide in a 250px bar.
+  const withLayout = (pointerFine: boolean, run: () => void) => {
+    const matchMedia = window.matchMedia;
+    const offsetWidth = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetWidth'
+    );
+    const clientWidth = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'clientWidth'
+    );
+    window.matchMedia = (query: string) =>
+      ({
+        matches: pointerFine,
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+      }) as unknown as MediaQueryList;
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() {
+        return 100;
+      },
+    });
+    Object.defineProperty(Element.prototype, 'clientWidth', {
+      configurable: true,
+      get() {
+        return 250;
+      },
+    });
+    try {
+      run();
+    } finally {
+      window.matchMedia = matchMedia;
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth!);
+      Object.defineProperty(Element.prototype, 'clientWidth', clientWidth!);
+    }
+  };
+
+  const hiddenTabs = () =>
+    tabs().filter((tab) => tab.classList.contains('hidden'));
+
+  it('collapses tabs that do not fit into a menu by default', () => {
+    withLayout(true, () => {
+      render(sevenTabs());
+      expect(hiddenTabs().length).toBeGreaterThan(0);
+    });
+  });
+
+  it('keeps every tab in the bar with scroll', () => {
+    withLayout(true, () => {
+      render(sevenTabs('scroll'));
+      expect(hiddenTabs()).toEqual([]);
+      expect(container.textContent).not.toContain('more');
+    });
+  });
+});

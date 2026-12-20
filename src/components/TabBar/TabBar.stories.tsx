@@ -124,6 +124,19 @@ export const Overflow: Story = {
   ),
 };
 
+export const OverflowScroll: Story = {
+  ...Overflow,
+  args: { overflowMode: 'scroll', defaultValue: 'tab1' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`overflowMode="scroll"` keeps every tab in the bar and scrolls it with a visible scrollbar instead of collapsing tabs into a menu.',
+      },
+    },
+  },
+};
+
 // Overflow with controlled state - shows active tab in overflow
 const OverflowWithActiveInDropdownRender = () => {
   const [value, setValue] = React.useState('tab6');

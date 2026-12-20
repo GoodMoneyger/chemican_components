@@ -121,6 +121,12 @@ export interface TabBarProps
     VariantProps<typeof tabBarVariants> {
   /** Label for the overflow "more" button. Receives the count of hidden tabs. Defaults to `(count) => \`${count} more\`` */
   moreLabel?: (count: number) => React.ReactNode;
+  /**
+   * What to do with tabs that do not fit. `menu` (default) collapses them into
+   * a "more" dropdown on mouse and trackpad, and scrolls on touch. `scroll`
+   * always scrolls, so every tab stays in the bar.
+   */
+  overflowMode?: 'menu' | 'scroll';
 }
 
 /** Set by TabBar on each Tab it renders. */
@@ -132,11 +138,12 @@ interface TabLayoutProps {
 export const TabBar = React.forwardRef<
   React.ElementRef<typeof RadixTabs.Root>,
   TabBarProps
->(({ className, size, children, moreLabel, ...props }, ref) => {
+>(({ className, size, children, moreLabel, overflowMode, ...props }, ref) => {
   const effectiveSize = size ?? 'normal';
   // On touch devices, the tab bar scrolls horizontally instead of collapsing
   // into a dropdown. The dropdown is only shown on pointer: fine (mouse/trackpad).
-  const useDropdown = useHasPointerFine();
+  const isScrollMode = overflowMode === 'scroll';
+  const useDropdown = useHasPointerFine() && !isScrollMode;
 
   const listRef = React.useRef<HTMLDivElement>(null);
   const moreRef = React.useRef<HTMLDivElement>(null);
@@ -272,8 +279,10 @@ export const TabBar = React.forwardRef<
         className={cn(
           tabBarVariants({ size: effectiveSize }),
           'w-full',
-          hasSubLabel && 'max-md:h-auto h-auto',
+          (hasSubLabel || isScrollMode) && 'max-md:h-auto h-auto',
+          isScrollMode && 'overflow-x-auto overflow-y-hidden',
           !useDropdown &&
+            !isScrollMode &&
             `[scrollbar-width:none] overflow-x-auto
             [&::-webkit-scrollbar]:hidden`
         )}
