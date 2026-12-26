@@ -1,6 +1,7 @@
 import React from 'react';
 import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
+import { arrayMove } from '@dnd-kit/helpers';
 import { Tabs as RadixTabs } from 'radix-ui';
 import { IconDotsVertical, IconPlus, IconX } from '@tabler/icons-react';
 
@@ -15,6 +16,12 @@ import {
   DropdownItem,
 } from '../DropdownMenu';
 import { Tooltip } from '../Tooltip';
+
+import {
+  SortableTab,
+  SortableTabsProvider,
+  type TabSortable,
+} from './SortableTab';
 
 // TabBar container variants
 const tabBarVariants = cva('inline-flex', {
@@ -135,12 +142,19 @@ export interface TabBarProps
    * the button, e.g. at a tab limit. Only shown with `overflowMode="scroll"`.
    */
   addButton?: React.ReactNode;
+  /**
+   * Lets tabs be reordered by dragging (long press on touch) or with
+   * Shift + arrow keys. Called with every tab's `value` in the new order, which
+   * the caller has to apply. Only with `overflowMode="scroll"`.
+   */
+  onReorder?: (values: string[]) => void;
 }
 
 /** Set by TabBar on each Tab it renders. */
-interface TabLayoutProps {
+interface InjectedTabProps {
   /** Keeps the second line's height when the tab has no `subLabel`, so labels line up. */
   reserveSubLabel?: boolean;
+  sortable?: TabSortable;
 }
 
 export const TabBar = React.forwardRef<
@@ -154,12 +168,13 @@ export const TabBar = React.forwardRef<
     moreLabel,
     overflowMode,
     addButton,
+    onReorder,
     ...props
   } = allProps;
   const effectiveSize = size ?? 'normal';
+  const isScrollMode = overflowMode === 'scroll';
   // On touch devices, the tab bar scrolls horizontally instead of collapsing
   // into a dropdown. The dropdown is only shown on pointer: fine (mouse/trackpad).
-  const isScrollMode = overflowMode === 'scroll';
   const useDropdown = useHasPointerFine() && !isScrollMode;
 
   const listRef = React.useRef<HTMLDivElement>(null);
@@ -248,7 +263,12 @@ export const TabBar = React.forwardRef<
   }, [calculateVisibleTabs]);
 
   const activeValue = props.value ?? props.defaultValue;
-  const tabValuesKey = tabs.map((tab) => tab.props.value).join('\n');
+  const values = tabs.map((tab) => tab.props.value);
+  // Scroll to the active tab again when this changes. With `scroll`, only when
+  // that tab itself is added: moving or closing another one must not jump back.
+  const scrollKey = isScrollMode
+    ? String(values.includes(activeValue ?? ''))
+    : values.join('\n');
 
   // A tab opened by tapping it is scrolled into view by the browser's focus
   // handling; one selected any other way (a deep link, a reload) is not.
@@ -270,11 +290,16 @@ export const TabBar = React.forwardRef<
         list.scrollLeft += tabRect.right - listRect.right;
       }
     };
-    const observer = new ResizeObserver(scrollActiveTabIntoView);
+    const observer = new ResizeObserver((entries) => {
+      // A removed tab reports a size of 0. That alone is no reason to scroll.
+      if (entries.some(({ target }) => target.isConnected)) {
+        scrollActiveTabIntoView();
+      }
+    });
     tabRefs.current.forEach((tab) => observer.observe(tab));
 
     return () => observer.disconnect();
-  }, [activeValue, useDropdown, tabValuesKey]);
+  }, [activeValue, useDropdown, scrollKey]);
 
   const overflowTabs = tabs.slice(visibleCount);
   const hasOverflow = overflowTabs.length > 0;
@@ -283,9 +308,51 @@ export const TabBar = React.forwardRef<
     (tab) => tab.props.value === activeValue
   );
 
+  const moveTab = (index: number, offset: 1 | -1) => {
+    const neighbor = tabs[index + offset];
+    if (!neighbor || neighbor.props.fixed) return;
+    onReorder?.(arrayMove(values, index, index + offset));
+  };
+
   const formatMoreLabel = moreLabel ?? ((count: number) => `${count} more`);
 
-  return (
+  const renderTab = (
+    tab: React.ReactElement<TabProps & InjectedTabProps>,
+    index: number
+  ) => {
+    const { value } = tab.props;
+    const element = React.cloneElement(tab, {
+      key: value,
+      size: effectiveSize,
+      ref: (el: HTMLElement | null) => {
+        if (el) {
+          tabRefs.current.set(value, el);
+        } else {
+          tabRefs.current.delete(value);
+        }
+      },
+      className: cn(
+        tab.props.className,
+        measured && index >= visibleCount && 'hidden'
+      ),
+      reserveSubLabel: hasSubLabel,
+    } as React.Attributes & Partial<TabProps & InjectedTabProps>);
+
+    if (!isScrollMode) return element;
+    return (
+      <SortableTab
+        key={value}
+        value={value}
+        index={index}
+        disabled={!onReorder || Boolean(tab.props.fixed)}
+        onMove={(offset) => moveTab(index, offset)}
+      >
+        {element}
+      </SortableTab>
+    );
+  };
+
+  const bar = (
     <RadixTabs.Root
       ref={ref}
       className={cn('relative w-full', className)}
@@ -305,24 +372,7 @@ export const TabBar = React.forwardRef<
         )}
         role="tablist"
       >
-        {tabs.map((tab, index) =>
-          React.cloneElement(tab, {
-            key: tab.props.value,
-            size: effectiveSize,
-            ref: (el: HTMLElement | null) => {
-              if (el) {
-                tabRefs.current.set(tab.props.value, el);
-              } else {
-                tabRefs.current.delete(tab.props.value);
-              }
-            },
-            className: cn(
-              tab.props.className,
-              measured && index >= visibleCount && 'hidden'
-            ),
-            reserveSubLabel: hasSubLabel,
-          } as React.Attributes & Partial<TabProps & TabLayoutProps>)
-        )}
+        {tabs.map(renderTab)}
 
         {hasOverflow && measured && (
           <div ref={moreRef} className="inline-flex shrink-0">
@@ -396,6 +446,14 @@ export const TabBar = React.forwardRef<
       )}
     </RadixTabs.Root>
   );
+
+  if (!isScrollMode) return bar;
+
+  return (
+    <SortableTabsProvider values={values} onReorder={onReorder}>
+      {bar}
+    </SortableTabsProvider>
+  );
 });
 
 TabBar.displayName = 'TabBar';
@@ -447,6 +505,11 @@ export interface TabProps
   onClose?: () => void;
   /** Accessible name of the close button. */
   closeAriaLabel?: string;
+  /**
+   * With `onReorder`, keeps the tab where it is: it cannot be dragged and no
+   * tab can take its place. Meant for the first tabs of the bar.
+   */
+  fixed?: boolean;
 }
 
 export const Tab = React.forwardRef<
@@ -461,12 +524,31 @@ export const Tab = React.forwardRef<
     tooltip,
     onClose,
     closeAriaLabel = 'タブを閉じる',
+    fixed: _fixed,
+    sortable,
     onKeyDown,
     children,
     ...props
-  } = allProps as TabProps & TabLayoutProps;
+  } = allProps as TabProps & InjectedTabProps;
   const effectiveSize = size ?? 'normal';
   const isTwoLine = !props.asChild && (subLabel != null || reserveSubLabel);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+
+    if (event.key === 'Delete') onClose?.();
+
+    const isArrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    if (event.shiftKey && isArrow && sortable?.onMove) {
+      sortable.onMove(event.key === 'ArrowLeft' ? -1 : 1);
+      // Once the new order is rendered, keep the moved tab in view.
+      const tabElement = event.currentTarget;
+      requestAnimationFrame(() =>
+        tabElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      );
+    }
+  };
 
   const tab = (
     <Tooltip content={tooltip} side="bottom">
@@ -479,12 +561,13 @@ export const Tab = React.forwardRef<
             `pointer-coarse:min-w-24
             group-hover/tab:after:bg-shape-interactive-primary-default
             pointer-coarse:pr-9 group-hover/tab:after:h-[2px]`,
+          sortable?.isDragSource && 'bg-surface-primary',
+          sortable?.isBlocked &&
+            `text-interactive-disabled
+            data-[state=active]:text-interactive-disabled`,
           className
         )}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.key === 'Delete' && !event.defaultPrevented) onClose?.();
-        }}
+        onKeyDown={handleKeyDown}
         {...props}
       >
         {isTwoLine ? (
@@ -506,36 +589,43 @@ export const Tab = React.forwardRef<
     </Tooltip>
   );
 
-  if (!onClose) return tab;
+  if (!onClose && !sortable) return tab;
 
   // A button cannot sit inside the tab, itself a button, so it lies on top.
   return (
     <div
+      ref={sortable?.ref}
       role="presentation"
-      className="group/tab relative inline-flex shrink-0
-        has-[>[role=tab].hidden]:hidden"
+      className={cn(
+        `group/tab relative inline-flex shrink-0
+        has-[>[role=tab].hidden]:hidden`,
+        // Offset downwards so that it does not darken the tabs beside it.
+        sortable?.isDragSource && 'shadow-[0_8px_8px_-6px_rgba(14,34,28,0.35)]'
+      )}
     >
       {tab}
-      <span
-        className="right-0 top-0 pr-xs pl-6 pointer-events-none absolute
-          bottom-[3px] flex items-center
-          bg-[linear-gradient(to_left,var(--background-color-surface-primary)_60%,transparent)]
-          opacity-0 group-hover/tab:opacity-100
-          group-has-[:focus-visible]/tab:opacity-100 pointer-coarse:bg-none
-          pointer-coarse:opacity-100"
-      >
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={closeAriaLabel}
-          onClick={onClose}
-          className="rounded size-6 text-interactive-heavy
-            hover:bg-interactive-neutral-active pointer-events-auto inline-flex
-            cursor-pointer items-center justify-center"
+      {onClose && !sortable?.isDragSource && (
+        <span
+          className="right-0 top-0 pr-xs pl-6 pointer-events-none absolute
+            bottom-[3px] flex items-center
+            bg-[linear-gradient(to_left,var(--background-color-surface-primary)_60%,transparent)]
+            opacity-0 group-hover/tab:opacity-100
+            group-has-[:focus-visible]/tab:opacity-100 pointer-coarse:bg-none
+            pointer-coarse:opacity-100"
         >
-          <IconX size={16} />
-        </button>
-      </span>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={closeAriaLabel}
+            onClick={onClose}
+            className="rounded size-6 text-interactive-heavy
+              hover:bg-interactive-neutral-active pointer-events-auto
+              inline-flex cursor-pointer items-center justify-center"
+          >
+            <IconX size={16} />
+          </button>
+        </span>
+      )}
     </div>
   );
 });

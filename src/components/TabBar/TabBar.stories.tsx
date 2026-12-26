@@ -435,3 +435,49 @@ export const Closable: Story = {
     },
   },
 };
+
+const ReorderableRender = (args: TabBarProps) => {
+  const [names, setNames] = React.useState([
+    '全体',
+    '大阪製作所',
+    '電子デバイス品質保証部',
+    '営業',
+    '製造部',
+    '熊本製作所',
+  ]);
+
+  return (
+    <TabBar {...args} defaultValue="大阪製作所" onReorder={setNames}>
+      {names.map((name) =>
+        name === '全体' ? (
+          <Tab key={name} value={name} fixed>
+            {name}
+          </Tab>
+        ) : (
+          <Tab
+            key={name}
+            value={name}
+            subLabel="本社"
+            onClose={() => setNames(names.filter((other) => other !== name))}
+            closeAriaLabel={`${name}を閉じる`}
+          >
+            {name}
+          </Tab>
+        )
+      )}
+    </TabBar>
+  );
+};
+
+export const Reorderable: Story = {
+  args: { overflowMode: 'scroll' },
+  render: (args) => <ReorderableRender {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`onReorder` lets tabs be dragged, after a long press on touch, or moved with Shift + arrow keys. A `fixed` tab stays where it is and is greyed out while another one is dragged.',
+      },
+    },
+  },
+};

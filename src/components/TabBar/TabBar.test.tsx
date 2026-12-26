@@ -11,19 +11,22 @@ import { Tab, TabBar, TabBarAddButton } from './TabBar';
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-// jsdom has neither; TabBar measures its tabs and checks the pointer type.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
-window.matchMedia ??= (query: string) =>
-  ({
-    matches: false,
-    media: query,
-    addEventListener() {},
-    removeEventListener() {},
-  }) as unknown as MediaQueryList;
+// jsdom has neither. dnd-kit reads ResizeObserver as soon as it is imported.
+vi.hoisted(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.scrollIntoView ??= () => {};
+  window.matchMedia ??= (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList;
+});
 
 let container: HTMLDivElement;
 let root: Root;
@@ -291,5 +294,98 @@ describe('Tab onClose', () => {
 
     press(1, 'Delete');
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('TabBar onReorder', () => {
+  const onReorder = vi.fn();
+  const bar = (reorderable = true) => (
+    <TabBar
+      defaultValue="a"
+      overflowMode="scroll"
+      {...(reorderable && { onReorder })}
+    >
+      <Tab value="all" fixed>
+        全体
+      </Tab>
+      <Tab value="a">製造部</Tab>
+      <Tab value="b">営業</Tab>
+    </TabBar>
+  );
+  const press = (index: number, key: string, shiftKey = true) =>
+    act(() => {
+      tabs()[index]!.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key,
+          shiftKey,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    });
+
+  beforeEach(() => onReorder.mockClear());
+
+  it('moves a tab one place with Shift + arrow keys', () => {
+    render(bar());
+    press(1, 'ArrowRight');
+    expect(onReorder).toHaveBeenLastCalledWith(['all', 'b', 'a']);
+    press(2, 'ArrowLeft');
+    expect(onReorder).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not move past an end, past a fixed tab, or a fixed tab itself', () => {
+    render(bar());
+    press(2, 'ArrowRight');
+    press(1, 'ArrowLeft');
+    press(0, 'ArrowRight');
+    press(1, 'ArrowRight', false);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it('does nothing without onReorder', () => {
+    render(bar(false));
+    press(1, 'ArrowRight');
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it('does not announce the tabs as draggable or disabled', async () => {
+    render(bar());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    tabs().forEach((tab) => {
+      expect(tab.hasAttribute('aria-roledescription')).toBe(false);
+      expect(tab.hasAttribute('aria-disabled')).toBe(false);
+      expect(tab.parentElement!.hasAttribute('tabindex')).toBe(false);
+    });
+  });
+});
+
+describe('TabBar scrolling to the active tab', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('does not scroll back when another tab is moved or closed', () => {
+    const observe = vi.spyOn(globalThis.ResizeObserver.prototype, 'observe');
+    const bar = (values: string[], active = 'a') => (
+      <TabBar value={active} overflowMode="scroll">
+        {values.map((value) => (
+          <Tab key={value} value={value}>
+            {value}
+          </Tab>
+        ))}
+      </TabBar>
+    );
+    // Observing a tab is what scrolls to the active one.
+    const observedTabs = () =>
+      observe.mock.calls.filter(
+        ([element]) => element.getAttribute('role') === 'tab'
+      ).length;
+
+    render(bar(['a', 'b', 'c']));
+    observe.mockClear();
+    render(bar(['a', 'c', 'b']));
+    render(bar(['a', 'c']));
+    expect(observedTabs()).toBe(0);
+    render(bar(['a', 'c'], 'c'));
+    expect(observedTabs()).toBe(2);
   });
 });
