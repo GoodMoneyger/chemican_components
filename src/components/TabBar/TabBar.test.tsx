@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { TooltipProvider } from '../Tooltip';
 
-import { Tab, TabBar } from './TabBar';
+import { Tab, TabBar, TabBarAddButton } from './TabBar';
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -188,5 +188,54 @@ describe('Tab tooltip', () => {
 
     act(() => (tabs()[0] as HTMLElement).focus());
     expect(tabs()[0]!.getAttribute('data-state')).toBe('active');
+  });
+});
+
+describe('TabBar addButton', () => {
+  const bar = (overflowMode: 'menu' | 'scroll', hasAddButton = true) => (
+    <TooltipProvider>
+      <TabBar
+        defaultValue="a"
+        overflowMode={overflowMode}
+        addButton={hasAddButton && <TabBarAddButton label="ビューを追加" />}
+      >
+        <Tab value="a">タブ1</Tab>
+        <Tab value="b">タブ2</Tab>
+      </TabBar>
+    </TooltipProvider>
+  );
+  const addButton = () =>
+    container.querySelector<HTMLElement>('button[aria-label="ビューを追加"]');
+
+  it('comes after the last tab', () => {
+    render(bar('scroll'));
+    expect(
+      tabs()[1]!.compareDocumentPosition(addButton()!) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('leaves no empty space when it is left out', () => {
+    render(bar('scroll', false));
+    expect(container.querySelector('[role="tablist"]')!.children).toHaveLength(
+      2
+    );
+  });
+
+  it('is not shown in menu mode', () => {
+    render(bar('menu'));
+    expect(addButton()).toBeNull();
+  });
+
+  it('shows its tooltip when tabbed to, not when focus is handed back', () => {
+    const tooltip = () => document.querySelector('[role="tooltip"]');
+    render(bar('scroll'));
+
+    act(() => addButton()!.focus());
+    expect(tooltip()).toBeNull();
+
+    act(() => (tabs()[1] as HTMLElement).focus());
+    act(() => addButton()!.focus());
+    expect(tooltip()?.textContent).toBe('ビューを追加');
   });
 });

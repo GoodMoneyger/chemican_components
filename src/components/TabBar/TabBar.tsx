@@ -2,11 +2,12 @@ import React from 'react';
 import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 import { Tabs as RadixTabs } from 'radix-ui';
-import { IconDotsVertical } from '@tabler/icons-react';
+import { IconDotsVertical, IconPlus } from '@tabler/icons-react';
 
 import { cn } from '../../lib/utils';
 import { useHorizontalScrollEdges } from '../../lib/hooks';
 import { ScrollEdgeShadows } from '../../lib/components/ScrollEdgeShadows';
+import { Button, type ButtonProps } from '../Button';
 import {
   Dropdown,
   DropdownTrigger,
@@ -128,6 +129,12 @@ export interface TabBarProps
    * always scrolls, so every tab stays in the bar.
    */
   overflowMode?: 'menu' | 'scroll';
+  /**
+   * Placed right after the last tab, usually a `TabBarAddButton`. Wrap it in a
+   * popover or menu trigger to open anything on press. Leave it out to hide
+   * the button, e.g. at a tab limit. Only shown with `overflowMode="scroll"`.
+   */
+  addButton?: React.ReactNode;
 }
 
 /** Set by TabBar on each Tab it renders. */
@@ -139,7 +146,16 @@ interface TabLayoutProps {
 export const TabBar = React.forwardRef<
   React.ElementRef<typeof RadixTabs.Root>,
   TabBarProps
->(({ className, size, children, moreLabel, overflowMode, ...props }, ref) => {
+>((allProps, ref) => {
+  const {
+    className,
+    size,
+    children,
+    moreLabel,
+    overflowMode,
+    addButton,
+    ...props
+  } = allProps;
   const effectiveSize = size ?? 'normal';
   // On touch devices, the tab bar scrolls horizontally instead of collapsing
   // into a dropdown. The dropdown is only shown on pointer: fine (mouse/trackpad).
@@ -368,6 +384,12 @@ export const TabBar = React.forwardRef<
             </Dropdown>
           </div>
         )}
+
+        {isScrollMode && addButton && (
+          <div className="px-xs inline-flex shrink-0 items-center">
+            {addButton}
+          </div>
+        )}
       </RadixTabs.List>
       {!useDropdown && isScrollable && (
         <ScrollEdgeShadows startShadow={startShadow} endShadow={endShadow} />
@@ -458,3 +480,37 @@ export const Tab = React.forwardRef<
 });
 
 Tab.displayName = 'Tab';
+
+export interface TabBarAddButtonProps extends Omit<
+  ButtonProps,
+  'children' | 'icon' | 'trailingIcon' | 'asChild'
+> {
+  /** Tooltip below the button, also its accessible name. */
+  label: string;
+}
+
+/** "+" button for the `addButton` of a `TabBar`. Needs a `TooltipProvider` above. */
+export const TabBarAddButton = React.forwardRef<
+  HTMLButtonElement,
+  TabBarAddButtonProps
+>(({ label, onFocus, ...props }, ref) => (
+  <Tooltip content={label} side="bottom" disableHoverableContent>
+    <Button
+      ref={ref}
+      type="button"
+      intent="text"
+      size="xs"
+      icon={IconPlus}
+      aria-label={label}
+      onFocus={(event) => {
+        onFocus?.(event);
+        // Focus handed back by a closing popover comes from no element. The
+        // tooltip skips prevented events, so it does not pop up again then.
+        if (!event.relatedTarget) event.preventDefault();
+      }}
+      {...props}
+    />
+  </Tooltip>
+));
+
+TabBarAddButton.displayName = 'TabBarAddButton';

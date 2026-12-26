@@ -1,7 +1,13 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { TabBar, Tab } from './TabBar';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '../../lib/components/Popover';
+
+import { TabBar, Tab, TabBarAddButton, type TabBarProps } from './TabBar';
 
 const meta = {
   title: 'Components/TabBar',
@@ -312,6 +318,79 @@ export const WithTooltip: Story = {
       description: {
         story:
           '`tooltip` shows below the tab on hover and keyboard focus, such as the full path of a department. Tabs without one have no tooltip. Needs a `TooltipProvider`.',
+      },
+    },
+  },
+};
+
+const departments = [
+  '本社',
+  '大阪製作所',
+  '熊本製作所',
+  '製造部',
+  '品質保証部',
+];
+
+// The limit belongs to the user of TabBar, which only shows what it is given.
+const maxAdded = 4;
+
+const AddButtonRender = (args: TabBarProps) => {
+  const [open, setOpen] = React.useState(false);
+  const [added, setAdded] = React.useState<string[]>([]);
+  const [value, setValue] = React.useState('全体');
+
+  return (
+    <div style={{ maxWidth: 400 }}>
+      <TabBar
+        {...args}
+        value={value}
+        onValueChange={setValue}
+        addButton={
+          added.length < maxAdded && (
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <TabBarAddButton label="ビューを追加" />
+              </PopoverTrigger>
+              <PopoverContent align="start" className="gap-xs flex flex-col">
+                {departments
+                  .filter((name) => !added.includes(name))
+                  .map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      className="cursor-pointer text-left"
+                      onClick={() => {
+                        setAdded([...added, name]);
+                        setValue(name);
+                        setOpen(false);
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+              </PopoverContent>
+            </Popover>
+          )
+        }
+      >
+        {['全体', ...added].map((name) => (
+          <Tab key={name} value={name}>
+            {name}
+          </Tab>
+        ))}
+      </TabBar>
+    </div>
+  );
+};
+
+export const AddButton: Story = {
+  args: { overflowMode: 'scroll' },
+  render: (args) => <AddButtonRender {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`addButton` takes any component and sits right after the last tab, only with `overflowMode="scroll"`. Here `TabBarAddButton` opens a popover. This story leaves it out once four tabs are added.',
       },
     },
   },
