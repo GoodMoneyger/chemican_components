@@ -13,6 +13,7 @@ import {
   DropdownContent,
   DropdownItem,
 } from '../DropdownMenu';
+import { Tooltip } from '../Tooltip';
 
 // TabBar container variants
 const tabBarVariants = cva('inline-flex', {
@@ -377,6 +378,19 @@ export const TabBar = React.forwardRef<
 
 TabBar.displayName = 'TabBar';
 
+// Tooltip and Tabs both set `data-state` on the trigger. Drop the tooltip's, or
+// it would replace the `active` that the selected style relies on.
+const TabTrigger = React.forwardRef<
+  React.ElementRef<typeof RadixTabs.Trigger>,
+  React.ComponentPropsWithoutRef<typeof RadixTabs.Trigger> & {
+    'data-state'?: string;
+  }
+>(({ 'data-state': _tooltipState, ...props }, ref) => (
+  <RadixTabs.Trigger ref={ref} {...props} />
+));
+
+TabTrigger.displayName = 'TabTrigger';
+
 // Tab Component
 export interface TabProps
   extends
@@ -389,43 +403,57 @@ export interface TabProps
    * when `className` limits the width of the tab.
    */
   subLabel?: React.ReactNode;
+  /**
+   * Shown below the tab on hover and keyboard focus, e.g. the full path of a
+   * department. No tooltip without it. Needs a `TooltipProvider` above.
+   */
+  tooltip?: React.ReactNode;
 }
 
 export const Tab = React.forwardRef<
   React.ElementRef<typeof RadixTabs.Trigger>,
   TabProps
 >((allProps, ref) => {
-  const { className, size, subLabel, reserveSubLabel, children, ...props } =
-    allProps as TabProps & TabLayoutProps;
+  const {
+    className,
+    size,
+    subLabel,
+    reserveSubLabel,
+    tooltip,
+    children,
+    ...props
+  } = allProps as TabProps & TabLayoutProps;
   const effectiveSize = size ?? 'normal';
   const isTwoLine = !props.asChild && (subLabel != null || reserveSubLabel);
 
   return (
-    <RadixTabs.Trigger
-      ref={ref}
-      className={cn(
-        tabVariants({ size: effectiveSize }),
-        isTwoLine && twoLineTabVariants({ size: effectiveSize }),
-        className
-      )}
-      {...props}
-    >
-      {isTwoLine ? (
-        <span className="gap-xxxs min-w-0 flex flex-col items-start">
-          <span
-            className={cn(
-              ellipsis,
-              'text-body-secondary text-sm leading-[1.2]'
-            )}
-          >
-            {subLabel ?? '\u00a0'}
+    <Tooltip content={tooltip} side="bottom">
+      <TabTrigger
+        ref={ref}
+        className={cn(
+          tabVariants({ size: effectiveSize }),
+          isTwoLine && twoLineTabVariants({ size: effectiveSize }),
+          className
+        )}
+        {...props}
+      >
+        {isTwoLine ? (
+          <span className="gap-xxxs min-w-0 flex flex-col items-start">
+            <span
+              className={cn(
+                ellipsis,
+                'text-body-secondary text-sm leading-[1.2]'
+              )}
+            >
+              {subLabel ?? '\u00a0'}
+            </span>
+            <span className={ellipsis}>{children}</span>
           </span>
-          <span className={ellipsis}>{children}</span>
-        </span>
-      ) : (
-        children
-      )}
-    </RadixTabs.Trigger>
+        ) : (
+          children
+        )}
+      </TabTrigger>
+    </Tooltip>
   );
 });
 

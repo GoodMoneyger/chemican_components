@@ -3,6 +3,8 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { TooltipProvider } from '../Tooltip';
+
 import { Tab, TabBar } from './TabBar';
 
 (
@@ -153,5 +155,38 @@ describe('TabBar overflowMode', () => {
       expect(hiddenTabs()).toEqual([]);
       expect(container.textContent).not.toContain('more');
     });
+  });
+});
+
+describe('Tab tooltip', () => {
+  const tooltipText = () =>
+    document.querySelector('[role="tooltip"]')?.textContent;
+
+  beforeEach(() =>
+    render(
+      <TooltipProvider>
+        <TabBar defaultValue="a">
+          <Tab value="a" tooltip="大阪製作所 / 製造部">
+            製造部
+          </Tab>
+          <Tab value="all">全体</Tab>
+        </TabBar>
+      </TooltipProvider>
+    )
+  );
+
+  it('shows only on a tab that has one', () => {
+    act(() => (tabs()[1] as HTMLElement).focus());
+    expect(tooltipText()).toBeUndefined();
+
+    act(() => (tabs()[0] as HTMLElement).focus());
+    expect(tooltipText()).toBe('大阪製作所 / 製造部');
+  });
+
+  it('keeps the selected state of the tab, open or closed', () => {
+    expect(tabs()[0]!.getAttribute('data-state')).toBe('active');
+
+    act(() => (tabs()[0] as HTMLElement).focus());
+    expect(tabs()[0]!.getAttribute('data-state')).toBe('active');
   });
 });

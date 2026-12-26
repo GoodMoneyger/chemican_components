@@ -286,3 +286,33 @@ export const TwoLineLimitedWidth: Story = {
     },
   },
 };
+
+export const WithTooltip: Story = {
+  render: (args) => (
+    <TabBar {...args} defaultValue="osaka-manufacturing">
+      <Tab value="all">全体</Tab>
+      <Tab
+        value="osaka"
+        subLabel="電子デバイス事業本部"
+        tooltip="電子デバイス事業本部 / 大阪製作所"
+      >
+        大阪製作所
+      </Tab>
+      <Tab
+        value="osaka-manufacturing"
+        subLabel="大阪製作所"
+        tooltip="電子デバイス事業本部 / 大阪製作所 / 製造部"
+      >
+        製造部
+      </Tab>
+    </TabBar>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`tooltip` shows below the tab on hover and keyboard focus, such as the full path of a department. Tabs without one have no tooltip. Needs a `TooltipProvider`.',
+      },
+    },
+  },
+};
