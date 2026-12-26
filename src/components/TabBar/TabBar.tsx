@@ -407,8 +407,18 @@ const TabTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof RadixTabs.Trigger> & {
     'data-state'?: string;
   }
->(({ 'data-state': _tooltipState, ...props }, ref) => (
-  <RadixTabs.Trigger ref={ref} {...props} />
+>(({ 'data-state': _tooltipState, onMouseDown, ...props }, ref) => (
+  <RadixTabs.Trigger
+    ref={ref}
+    {...props}
+    onMouseDown={(event) => {
+      onMouseDown?.(event);
+      // Radix calls focus() here, which can show the focus ring for a mouse.
+      if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey) {
+        event.currentTarget.focus({ focusVisible: false } as FocusOptions);
+      }
+    }}
+  />
 ));
 
 TabTrigger.displayName = 'TabTrigger';
