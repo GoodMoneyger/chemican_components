@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TooltipProvider } from '../Tooltip';
 
@@ -237,5 +237,59 @@ describe('TabBar addButton', () => {
     act(() => (tabs()[1] as HTMLElement).focus());
     act(() => addButton()!.focus());
     expect(tooltip()?.textContent).toBe('ビューを追加');
+  });
+});
+
+describe('Tab onClose', () => {
+  const onClose = vi.fn();
+  const onValueChange = vi.fn();
+  const closeButtons = () =>
+    container.querySelectorAll<HTMLElement>(
+      'button[aria-label="製造部を閉じる"]'
+    );
+  const press = (index: number, key: string) =>
+    act(() => {
+      tabs()[index]!.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      );
+    });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    render(
+      <TabBar value="all" onValueChange={onValueChange}>
+        <Tab value="all">全体</Tab>
+        <Tab value="a" onClose={onClose} closeAriaLabel="製造部を閉じる">
+          製造部
+        </Tab>
+      </TabBar>
+    );
+  });
+
+  it('adds a close button only to a tab that has it', () => {
+    expect(container.querySelectorAll('button:not([role="tab"])')).toHaveLength(
+      1
+    );
+    expect(closeButtons()).toHaveLength(1);
+  });
+
+  it('closes without selecting the tab', () => {
+    act(() => {
+      closeButtons()[0]!.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true })
+      );
+      closeButtons()[0]!.click();
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('closes with the Delete key', () => {
+    press(0, 'Delete');
+    press(1, 'a');
+    expect(onClose).not.toHaveBeenCalled();
+
+    press(1, 'Delete');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

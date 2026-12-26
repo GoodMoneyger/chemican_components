@@ -2,7 +2,7 @@ import React from 'react';
 import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 import { Tabs as RadixTabs } from 'radix-ui';
-import { IconDotsVertical, IconPlus } from '@tabler/icons-react';
+import { IconDotsVertical, IconPlus, IconX } from '@tabler/icons-react';
 
 import { cn } from '../../lib/utils';
 import { useHorizontalScrollEdges } from '../../lib/hooks';
@@ -430,6 +430,13 @@ export interface TabProps
    * department. No tooltip without it. Needs a `TooltipProvider` above.
    */
   tooltip?: React.ReactNode;
+  /**
+   * Adds a close button: on hover with a mouse, always on touch. Also called
+   * for the Delete key. Removing the tab is up to the caller.
+   */
+  onClose?: () => void;
+  /** Accessible name of the close button. */
+  closeAriaLabel?: string;
 }
 
 export const Tab = React.forwardRef<
@@ -442,21 +449,32 @@ export const Tab = React.forwardRef<
     subLabel,
     reserveSubLabel,
     tooltip,
+    onClose,
+    closeAriaLabel = 'タブを閉じる',
+    onKeyDown,
     children,
     ...props
   } = allProps as TabProps & TabLayoutProps;
   const effectiveSize = size ?? 'normal';
   const isTwoLine = !props.asChild && (subLabel != null || reserveSubLabel);
 
-  return (
+  const tab = (
     <Tooltip content={tooltip} side="bottom">
       <TabTrigger
         ref={ref}
         className={cn(
           tabVariants({ size: effectiveSize }),
           isTwoLine && twoLineTabVariants({ size: effectiveSize }),
+          onClose &&
+            `pointer-coarse:min-w-24
+            group-hover/tab:after:bg-shape-interactive-primary-default
+            pointer-coarse:pr-9 group-hover/tab:after:h-[2px]`,
           className
         )}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (event.key === 'Delete' && !event.defaultPrevented) onClose?.();
+        }}
         {...props}
       >
         {isTwoLine ? (
@@ -476,6 +494,39 @@ export const Tab = React.forwardRef<
         )}
       </TabTrigger>
     </Tooltip>
+  );
+
+  if (!onClose) return tab;
+
+  // A button cannot sit inside the tab, itself a button, so it lies on top.
+  return (
+    <div
+      role="presentation"
+      className="group/tab relative inline-flex shrink-0
+        has-[>[role=tab].hidden]:hidden"
+    >
+      {tab}
+      <span
+        className="right-0 top-0 pr-xs pl-6 pointer-events-none absolute
+          bottom-[3px] flex items-center
+          bg-[linear-gradient(to_left,var(--background-color-surface-primary)_60%,transparent)]
+          opacity-0 group-hover/tab:opacity-100
+          group-has-[:focus-visible]/tab:opacity-100 pointer-coarse:bg-none
+          pointer-coarse:opacity-100"
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={closeAriaLabel}
+          onClick={onClose}
+          className="rounded size-6 text-interactive-heavy
+            hover:bg-interactive-neutral-active pointer-events-auto inline-flex
+            cursor-pointer items-center justify-center"
+        >
+          <IconX size={16} />
+        </button>
+      </span>
+    </div>
   );
 });
 

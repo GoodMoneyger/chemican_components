@@ -395,3 +395,43 @@ export const AddButton: Story = {
     },
   },
 };
+
+const ClosableRender = (args: TabBarProps) => {
+  const [names, setNames] = React.useState(['大阪製作所', '製造部', '営業']);
+  const [value, setValue] = React.useState('製造部');
+
+  const close = (name: string) => {
+    setNames(names.filter((other) => other !== name));
+    if (value === name) setValue('全体');
+  };
+
+  return (
+    <TabBar {...args} value={value} onValueChange={setValue}>
+      <Tab value="全体">全体</Tab>
+      {names.map((name) => (
+        <Tab
+          key={name}
+          value={name}
+          subLabel="電子デバイス事業本部"
+          onClose={() => close(name)}
+          closeAriaLabel={`${name}を閉じる`}
+        >
+          {name}
+        </Tab>
+      ))}
+    </TabBar>
+  );
+};
+
+export const Closable: Story = {
+  args: { overflowMode: 'scroll' },
+  render: (args) => <ClosableRender {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`onClose` adds a close button, shown on hover with a mouse and always on touch. The Delete key calls it too. Tabs without it cannot be closed. Removing the tab, and choosing the next one, is up to the caller.',
+      },
+    },
+  },
+};
