@@ -360,6 +360,25 @@ describe('TabBar onReorder', () => {
   });
 });
 
+describe('Tab disabled with asChild', () => {
+  it('does not take focus when pressed', () => {
+    render(
+      <TabBar value="a">
+        <Tab value="a">概要</Tab>
+        <Tab value="b" asChild disabled>
+          <span>リスク評価</span>
+        </Tab>
+      </TabBar>
+    );
+    act(() => {
+      tabs()[1]!.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      );
+    });
+    expect(document.activeElement).not.toBe(tabs()[1]);
+  });
+});
+
 describe('TabBar scrolling to the active tab', () => {
   afterEach(() => vi.restoreAllMocks());
 

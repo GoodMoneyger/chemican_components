@@ -472,7 +472,8 @@ const TabTrigger = React.forwardRef<
     onMouseDown={(event) => {
       onMouseDown?.(event);
       // Radix calls focus() here, which can show the focus ring for a mouse.
-      if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey) {
+      if (props.disabled || event.defaultPrevented) return;
+      if (event.button === 0 && !event.ctrlKey) {
         event.currentTarget.focus({ focusVisible: false } as FocusOptions);
       }
     }}
