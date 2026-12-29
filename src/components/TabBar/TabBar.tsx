@@ -482,6 +482,25 @@ const TabTrigger = React.forwardRef<
 
 TabTrigger.displayName = 'TabTrigger';
 
+// Radix selects a tab on mouse down, which is also how a drag starts. Handed to
+// it with `asChild`, this runs that handler on click, which a drag never fires.
+const SelectOnClickButton = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentPropsWithoutRef<'button'>
+>(({ onMouseDown, onClick, ...props }, ref) => (
+  <button
+    ref={ref}
+    {...props}
+    onMouseDown={(event) => event.preventDefault()}
+    onClick={(event) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) onMouseDown?.(event);
+    }}
+  />
+));
+
+SelectOnClickButton.displayName = 'SelectOnClickButton';
+
 // Tab Component
 export interface TabProps
   extends
@@ -551,6 +570,20 @@ export const Tab = React.forwardRef<
     }
   };
 
+  const content = isTwoLine ? (
+    <span className="gap-xxxs min-w-0 flex flex-col items-start">
+      <span
+        className={cn(ellipsis, 'text-body-secondary text-sm leading-[1.2]')}
+      >
+        {subLabel ?? '\u00a0'}
+      </span>
+      <span className={ellipsis}>{children}</span>
+    </span>
+  ) : (
+    children
+  );
+  const isDraggable = Boolean(sortable?.onMove) && !props.asChild;
+
   const tab = (
     <Tooltip content={tooltip} side="bottom">
       <TabTrigger
@@ -570,21 +603,12 @@ export const Tab = React.forwardRef<
         )}
         onKeyDown={handleKeyDown}
         {...props}
+        asChild={isDraggable || props.asChild}
       >
-        {isTwoLine ? (
-          <span className="gap-xxxs min-w-0 flex flex-col items-start">
-            <span
-              className={cn(
-                ellipsis,
-                'text-body-secondary text-sm leading-[1.2]'
-              )}
-            >
-              {subLabel ?? '\u00a0'}
-            </span>
-            <span className={ellipsis}>{children}</span>
-          </span>
+        {isDraggable ? (
+          <SelectOnClickButton>{content}</SelectOnClickButton>
         ) : (
-          children
+          content
         )}
       </TabTrigger>
     </Tooltip>

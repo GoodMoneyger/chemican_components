@@ -349,6 +349,35 @@ describe('TabBar onReorder', () => {
     expect(onReorder).not.toHaveBeenCalled();
   });
 
+  it('selects a tab on click, not when it is pressed to drag it', () => {
+    const onValueChange = vi.fn();
+    render(
+      <TabBar
+        value="a"
+        overflowMode="scroll"
+        onReorder={onReorder}
+        onValueChange={onValueChange}
+      >
+        <Tab value="a">製造部</Tab>
+        <Tab value="b">営業</Tab>
+      </TabBar>
+    );
+    const fire = (type: string) =>
+      act(() => {
+        tabs()[1]!.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 })
+        );
+      });
+
+    fire('mousedown');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(tabs()[1]);
+
+    fire('click');
+    expect(onValueChange).toHaveBeenLastCalledWith('b');
+    expect(document.activeElement).toBe(tabs()[1]);
+  });
+
   it('does not announce the tabs as draggable or disabled', async () => {
     render(bar());
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
