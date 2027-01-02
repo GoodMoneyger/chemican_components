@@ -53,14 +53,25 @@ export const useHorizontalScrollEdges = (
       if (!frame) frame = requestAnimationFrame(measure);
     };
     const observer = new ResizeObserver(schedule);
+    const observeChildren = () => {
+      observer.disconnect();
+      observer.observe(element);
+      Array.from(element.children).forEach((child) => observer.observe(child));
+    };
+    // Children added or removed later (a new tab) change the overflow too.
+    const childListObserver = new MutationObserver(() => {
+      observeChildren();
+      schedule();
+    });
 
-    observer.observe(element);
-    Array.from(element.children).forEach((child) => observer.observe(child));
+    observeChildren();
+    childListObserver.observe(element, { childList: true });
     element.addEventListener('scroll', schedule, { passive: true });
     measure();
 
     return () => {
       observer.disconnect();
+      childListObserver.disconnect();
       element.removeEventListener('scroll', schedule);
       if (frame) cancelAnimationFrame(frame);
     };
