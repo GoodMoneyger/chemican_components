@@ -35,4 +35,5 @@ export * from './TextLink';
 export * from './Toast';
 export * from './Tooltip';
 export * from './Tree';
+export * from './TreePicker';
 export * from './FileUploader';
